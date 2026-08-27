@@ -30,8 +30,8 @@
     .brand-title { font-size: 3.5rem; font-weight: 900; color: var(--accent); text-transform: uppercase; letter-spacing: 2px; text-shadow: 0 0 20px rgba(245, 158, 11, 0.4); margin-bottom: 0.5rem; text-align: center; }
     .brand-subtitle { font-size: 1.2rem; color: var(--text-muted); margin-bottom: 1.5rem; text-align: center; }
     
-    .role-selection { display: flex; gap: 1.5rem; flex-wrap: wrap; justify-content: center; }
-    .role-card { background: var(--card-bg); border: 2px solid #334155; padding: 2rem; border-radius: 16px; width: 260px; text-align: center; cursor: pointer; transition: all 0.2s ease; }
+    .role-selection { display: flex; gap: 1.2rem; flex-wrap: wrap; justify-content: center; max-width: 900px; }
+    .role-card { background: var(--card-bg); border: 2px solid #334155; padding: 1.5rem; border-radius: 16px; width: 240px; text-align: center; cursor: pointer; transition: all 0.2s ease; }
     .role-card:hover { border-color: var(--accent); transform: translateY(-4px); }
 
     .qr-container-box {
@@ -39,7 +39,7 @@
       border: 1px solid #334155;
       padding: 1.2rem;
       border-radius: 16px;
-      margin-bottom: 1.8rem;
+      margin-bottom: 1.5rem;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -48,7 +48,7 @@
     }
     .qr-code-wrapper {
       background: #ffffff;
-      padding: 12px;
+      padding: 10px;
       border-radius: 12px;
       box-shadow: 0 4px 15px rgba(0,0,0,0.3);
     }
@@ -94,19 +94,14 @@
     .btn-perk.malus { background: #ef4444; }
     .btn-perk.used { opacity: 0.3; text-decoration: line-through; filter: grayscale(0.8); }
 
-    .minutaggio-box {
-      background: #0f172a; border: 2px solid var(--accent); padding: 1rem;
-      border-radius: 12px; margin-top: 1rem; text-align: center;
-    }
-
-    .manual-timer-box {
+    .minutaggio-box, .manual-timer-box {
       background: #0f172a; border: 1px solid #334155; padding: 1rem;
       border-radius: 12px; margin-top: 1rem; text-align: center;
     }
 
     .song-row { background: #0f172a; padding: 0.8rem 1rem; border-radius: 10px; margin-bottom: 0.8rem; border: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; }
     
-    .mobile-container { width: 100%; max-width: 400px; text-align: center; }
+    .mobile-container { width: 100%; max-width: 480px; text-align: center; }
     .team-select-btn { width: 100%; padding: 1.2rem; border-radius: 12px; border: none; font-size: 1.2rem; font-weight: bold; color: white; margin-bottom: 1rem; cursor: pointer; }
 
     /* Stili Buzzer Dinamico */
@@ -185,11 +180,15 @@
     <div class="role-selection">
       <div class="role-card" onclick="startHostView()">
         <h3>📺 Schermo / Host</h3>
-        <p>Dashboard per maxischermo e presentatore.</p>
+        <p>Dashboard per maxischermo e audio.</p>
+      </div>
+      <div class="role-card" onclick="startAssistantView()">
+        <h3>🎙️ Assistente / Regia</h3>
+        <p>Soluzioni e risposte in tempo reale dal telefono.</p>
       </div>
       <div class="role-card" onclick="showScreen('playerSetupScreen')">
         <h3>📱 Giocatore</h3>
-        <p>Partecipa alla partita dallo smartphone.</p>
+        <p>Partecipa e prenota col buzzer dallo smartphone.</p>
       </div>
     </div>
 
@@ -468,7 +467,67 @@
     </div>
   </div>
 
-  <!-- 6. SELEZIONE SQUADRA GIOCATORE -->
+  <!-- 6. MODALITÀ ASSISTENTE / REGIA (CONTROLLO HOST DA MOBILE) -->
+  <div id="assistantScreen" class="screen">
+    <div class="mobile-container">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h2 style="color: var(--accent); font-size: 1.4rem;">🎙️ Regia Host</h2>
+        <button onclick="showScreen('homeScreen')" class="btn-score" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;">🚪 Esci</button>
+      </div>
+
+      <!-- Segnapunti Mobile Assistente -->
+      <div class="scoreboard" style="margin-bottom: 1rem;">
+        <div class="team-score team-a" style="padding: 0.6rem;">
+          <div class="team-name-display-A" style="font-size: 0.85rem;">ROSSA</div>
+          <div class="score-num" id="scoreA_assistant" style="font-size: 1.8rem;">0</div>
+          <div>
+            <button class="btn-score" style="padding: 0.3rem 0.6rem;" onclick="updateScore('A', -1)">-1</button>
+            <button class="btn-score" style="padding: 0.3rem 0.6rem;" onclick="updateScore('A', 1)">+1</button>
+          </div>
+        </div>
+        <div class="team-score team-b" style="padding: 0.6rem;">
+          <div class="team-name-display-B" style="font-size: 0.85rem;">BLU</div>
+          <div class="score-num" id="scoreB_assistant" style="font-size: 1.8rem;">0</div>
+          <div>
+            <button class="btn-score" style="padding: 0.3rem 0.6rem;" onclick="updateScore('B', -1)">-1</button>
+            <button class="btn-score" style="padding: 0.3rem 0.6rem;" onclick="updateScore('B', 1)">+1</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controllo Rapido Timer Assistente -->
+      <div class="manual-timer-box" style="margin-top: 0; margin-bottom: 1rem; padding: 0.8rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-weight: bold; font-size: 0.9rem;">⏱️ Timer Rapido:</span>
+          <div style="display: flex; gap: 4px;">
+            <button class="btn-score" style="background: var(--accent); color: black;" onclick="socket.emit('triggerTimerStart', { duration: 5 })">5s</button>
+            <button class="btn-score" style="background: var(--accent); color: black;" onclick="socket.emit('triggerTimerStart', { duration: 10 })">10s</button>
+            <button class="btn-score" style="background: var(--error);" onclick="stopTimerManual()">⏹️</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Riquadro Soluzioni In Tempo Reale -->
+      <div class="game-box" style="text-align: left; padding: 1.2rem;">
+        <div style="font-size: 0.8rem; text-transform: uppercase; color: var(--text-muted); font-weight: bold; margin-bottom: 0.3rem;">Stato Attuale:</div>
+        <h3 id="assistantPhaseStatus" style="color: #fff; margin-bottom: 0.8rem;">In attesa di inizio gioco...</h3>
+
+        <div id="assistantSongContainer" style="background: #0f172a; padding: 1rem; border-radius: 10px; border: 1px solid var(--accent);">
+          <div style="font-size: 0.75rem; color: var(--accent); font-weight: bold; text-transform: uppercase; margin-bottom: 4px;">🎵 Soluzione Canzone in onda:</div>
+          <div id="assistantCurrentSongTitle" style="font-size: 1.15rem; font-weight: 900; color: #fff;">Nessun brano attivo</div>
+          <div id="assistantCurrentSongArtist" style="font-size: 0.95rem; color: var(--text-muted); margin-top: 2px;">-</div>
+        </div>
+
+        <!-- Lista 5 brani categoria attiva (se in Fase 2) -->
+        <div id="assistantCategorySongsList" style="margin-top: 1rem; display: none;">
+          <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: bold; margin-bottom: 0.5rem; text-transform: uppercase;">Tracce della Categoria:</div>
+          <div id="assistantCatSongsRows"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. SELEZIONE SQUADRA GIOCATORE -->
   <div id="playerSetupScreen" class="screen">
     <div class="mobile-container">
       <h2 style="margin-bottom: 1.5rem;">Entra in Gioco</h2>
@@ -478,7 +537,7 @@
     </div>
   </div>
 
-  <!-- 7. DISPLAY GIOCATORE -->
+  <!-- 8. DISPLAY GIOCATORE -->
   <div id="playerBuzzerScreen" class="screen">
     <div class="mobile-container">
       <h2 id="playerInfoDisplay" style="margin-bottom: 0.2rem;"></h2>
@@ -499,7 +558,6 @@
 
         <div style="margin-bottom: 0.8rem;">
           <div id="labelMyTeamPerks" style="font-size: 0.85rem; font-weight: bold; margin-bottom: 0.3rem; color: var(--accent);">LA TUA SQUADRA</div>
-          
           <div style="background: #0f172a; padding: 0.5rem; border-radius: 8px; margin-bottom: 4px;">
             <span style="font-size: 0.75rem; color: var(--success); font-weight: bold; display: block; margin-bottom: 2px;">BONUS:</span>
             <div id="myTeamBonusBadges"></div>
@@ -512,7 +570,6 @@
 
         <div>
           <div id="labelOppTeamPerks" style="font-size: 0.85rem; font-weight: bold; margin-bottom: 0.3rem; color: var(--text-muted);">SQUADRA AVVERSARIA</div>
-          
           <div style="background: #0f172a; padding: 0.5rem; border-radius: 8px; margin-bottom: 4px;">
             <span style="font-size: 0.75rem; color: var(--success); font-weight: bold; display: block; margin-bottom: 2px;">BONUS:</span>
             <div id="oppTeamBonusBadges"></div>
@@ -522,13 +579,11 @@
             <div id="oppTeamMalusBadges"></div>
           </div>
         </div>
-
       </div>
 
       <button onclick="leavePlayerSession()" style="background: transparent; color: var(--text-muted); border: none; font-size: 0.8rem; text-decoration: underline; margin-top: 1.5rem; cursor: pointer;">
         🚪 Cambia Nome / Squadra
       </button>
-
     </div>
   </div>
 
@@ -584,13 +639,21 @@
       if (qrcodeContainer) {
         new QRCode(qrcodeContainer, {
           text: "https://alebanda.onrender.com",
-          width: 150,
-          height: 150,
+          width: 130,
+          height: 130,
           colorDark : "#0f172a",
           colorLight : "#ffffff",
           correctLevel : QRCode.CorrectLevel.H
         });
       }
+
+      fetch('/categories.json')
+        .then(res => res.json())
+        .then(cats => { 
+          categoriesData = cats; 
+          populateMinutaggioCategorySelect();
+        })
+        .catch(err => console.log(err));
 
       const savedName = localStorage.getItem('alebanda_playerName');
       const savedTeamKey = localStorage.getItem('alebanda_playerTeamKey');
@@ -689,7 +752,6 @@
       const input = document.getElementById(inputId);
       const seconds = input ? parseInt(input.value, 10) : 5;
       if (isNaN(seconds) || seconds <= 0) return alert("Inserisci secondi validi!");
-      
       socket.emit('triggerTimerStart', { duration: seconds });
     }
 
@@ -731,13 +793,10 @@
         .then(res => res.json())
         .then(songs => socket.emit('loadTop30Songs', songs))
         .catch(err => console.error("Errore songs.json:", err));
-      
-      fetch('/categories.json')
-        .then(res => res.json())
-        .then(cats => { 
-          categoriesData = cats; 
-          populateMinutaggioCategorySelect();
-        });
+    }
+
+    function startAssistantView() {
+      showScreen('assistantScreen');
     }
 
     function resetFullGame() {
@@ -787,6 +846,9 @@
       if (!currentCategory || !currentCategory.songs[index]) return;
       currentActiveSong = currentCategory.songs[index];
       
+      // Aggiorna anche l'interfaccia assistente
+      updateAssistantSongDisplay(currentActiveSong.title, currentActiveSong.artist);
+
       if (isYtReady && currentActiveSong.youtubeId) {
         ytPlayer.cueVideoById(currentActiveSong.youtubeId);
         setTimeout(() => { toggleAudio(); }, 300);
@@ -951,6 +1013,13 @@
       }).join('');
     }
 
+    function updateAssistantSongDisplay(title, artist) {
+      const titleEl = document.getElementById('assistantCurrentSongTitle');
+      const artistEl = document.getElementById('assistantCurrentSongArtist');
+      if (titleEl) titleEl.textContent = title || "In attesa...";
+      if (artistEl) artistEl.textContent = artist || "-";
+    }
+
     function joinTeam(teamCode) {
       const nameInput = document.getElementById('playerNameInput').value.trim();
       if (!nameInput) return alert("Inserisci il tuo nome!");
@@ -1008,11 +1077,11 @@
 
     function updateScoreboard(scores) {
       if (!scores) return;
-      ['scoreA', 'scoreA_p2', 'scoreA_p3', 'winnerScoreA'].forEach(id => {
+      ['scoreA', 'scoreA_p2', 'scoreA_p3', 'winnerScoreA', 'scoreA_assistant'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.textContent = scores.A;
       });
-      ['scoreB', 'scoreB_p2', 'scoreB_p3', 'winnerScoreB'].forEach(id => {
+      ['scoreB', 'scoreB_p2', 'scoreB_p3', 'winnerScoreB', 'scoreB_assistant'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.textContent = scores.B;
       });
@@ -1044,6 +1113,8 @@
         document.getElementById('songCounter').textContent = `Canzone ${data.progressCount} di ${data.totalSongs}`;
         document.getElementById('btnPlayAudio').disabled = false;
         if (isYtReady) ytPlayer.cueVideoById(currentActiveSong.youtubeId);
+
+        updateAssistantSongDisplay(currentActiveSong.title, currentActiveSong.artist);
       }
     });
 
@@ -1062,6 +1133,11 @@
       document.getElementById('btnPlayAudio').disabled = false;
       stopTimerManual();
       if (isYtReady && currentActiveSong.youtubeId) ytPlayer.cueVideoById(currentActiveSong.youtubeId);
+
+      // Aggiorna Regia Assistente
+      const phaseStatus = document.getElementById('assistantPhaseStatus');
+      if (phaseStatus) phaseStatus.textContent = `Fase 1: Canzone ${data.progressCount} di ${data.totalSongs}`;
+      updateAssistantSongDisplay(currentActiveSong.title, currentActiveSong.artist);
     });
 
     socket.on('top30Finished', () => {
@@ -1072,6 +1148,9 @@
       stopTimerManual();
       const btn = document.getElementById('btnGoToPhase2');
       if (btn) btn.style.display = 'block';
+
+      const phaseStatus = document.getElementById('assistantPhaseStatus');
+      if (phaseStatus) phaseStatus.textContent = "Fase 1 Terminata!";
     });
 
     socket.on('phase2Started', (data) => {
@@ -1080,6 +1159,9 @@
       latestPerksState = data.perksState;
       updatePerksDisplay(data.perksState);
       updatePlayerPerksDisplay();
+
+      const phaseStatus = document.getElementById('assistantPhaseStatus');
+      if (phaseStatus) phaseStatus.textContent = "Fase 2: Selezione Categorie";
 
       const buzzerBtn = document.getElementById('buzzerBtn');
       if (buzzerBtn) buzzerBtn.style.display = 'none';
@@ -1108,6 +1190,21 @@
       const mobileCatEl = document.getElementById('mobileActiveCategory');
       if (mobileCatEl) mobileCatEl.textContent = `${currentCategory.icon} ${currentCategory.name}`;
 
+      // Aggiorna Schermata Assistente con tutti e 5 i brani in chiaro
+      const phaseStatus = document.getElementById('assistantPhaseStatus');
+      if (phaseStatus) phaseStatus.textContent = `Fase 2: ${currentCategory.icon} ${currentCategory.name}`;
+
+      const assistantCatBox = document.getElementById('assistantCategorySongsList');
+      const assistantRows = document.getElementById('assistantCatSongsRows');
+      if (assistantCatBox && assistantRows) {
+        assistantCatBox.style.display = 'block';
+        assistantRows.innerHTML = currentCategory.songs.map((s, idx) => `
+          <div style="padding: 0.5rem; background: #0f172a; border-radius: 6px; margin-bottom: 4px; font-size: 0.85rem; border-left: 3px solid var(--accent);">
+            <strong>#${idx + 1}</strong>: ${s.title} <span style="color: var(--text-muted);">- ${s.artist}</span>
+          </div>
+        `).join('');
+      }
+
       const activeTitle = document.getElementById('activeCategoryTitle');
       if (activeTitle) {
         activeTitle.textContent = `${currentCategory.icon} ${currentCategory.name}`;
@@ -1134,6 +1231,11 @@
       renderCategories(data.selectedCategories, data.currentTurnTeam);
       const mobileCatEl = document.getElementById('mobileActiveCategory');
       if (mobileCatEl) mobileCatEl.textContent = "In attesa di selezione...";
+      
+      const assistantCatBox = document.getElementById('assistantCategorySongsList');
+      if (assistantCatBox) assistantCatBox.style.display = 'none';
+      updateAssistantSongDisplay("Nessun brano attivo", "-");
+
       const catScreen = document.getElementById('categoriesScreen');
       if (catScreen) showScreen('categoriesScreen');
     });
@@ -1160,7 +1262,6 @@
       renderCategories(selectedCategories);
     });
 
-    // AGGIORNAMENTO DINAMICO SCHERMO GIOCATORE CON ESITO BUZZ
     socket.on('buzzerQueueUpdated', (queue) => {
       renderQueue(queue);
 
@@ -1173,7 +1274,6 @@
 
       if (!isPhase2Active) {
         if (queue.length === 0) {
-          // Reset completo: pronto a buzzare
           hasBuzzed = false;
           if (buzzerBtn) {
             buzzerBtn.className = 'buzzer-btn';
@@ -1184,11 +1284,9 @@
             status.style.color = 'var(--text-muted)';
           }
         } else {
-          // Trova la posizione del dispositivo corrente nella coda
           const myIndex = queue.findIndex(item => item.socketId === socket.id);
 
           if (myIndex === 0) {
-            // È STATO IL PRIMO!
             if (buzzerBtn) {
               buzzerBtn.className = 'buzzer-btn disabled first-buzz';
               buzzerBtn.textContent = '🏆 PRIMO!';
@@ -1198,7 +1296,6 @@
               status.style.color = 'var(--success)';
             }
           } else if (myIndex > 0) {
-            // È ARRIVATO DOPO
             if (buzzerBtn) {
               buzzerBtn.className = 'buzzer-btn disabled late-buzz';
               buzzerBtn.textContent = `#${myIndex + 1}`;
@@ -1208,7 +1305,6 @@
               status.style.color = 'var(--error)';
             }
           } else {
-            // Non ha ancora buzzato ma qualcun altro è già in coda
             if (status) {
               status.textContent = `Qualcuno ha premuto il buzzer (${queue[0].name})`;
               status.style.color = 'var(--accent)';
@@ -1256,6 +1352,10 @@
 
       const btnPhase2 = document.getElementById('btnGoToPhase2');
       if (btnPhase2) btnPhase2.style.display = 'none';
+
+      const assistantCatBox = document.getElementById('assistantCategorySongsList');
+      if (assistantCatBox) assistantCatBox.style.display = 'none';
+      updateAssistantSongDisplay("Nessun brano attivo", "-");
 
       showScreen('homeScreen');
       alert("La partita è stata azzerata!");
