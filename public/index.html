@@ -109,16 +109,36 @@
     .mobile-container { width: 100%; max-width: 400px; text-align: center; }
     .team-select-btn { width: 100%; padding: 1.2rem; border-radius: 12px; border: none; font-size: 1.2rem; font-weight: bold; color: white; margin-bottom: 1rem; cursor: pointer; }
 
+    /* Stili Buzzer Dinamico */
     .buzzer-btn {
       width: 220px; height: 220px; border-radius: 50%; border: 8px solid #991b1b;
       background: radial-gradient(circle, #ef4444 0%, #dc2626 100%);
       color: white; font-size: 1.8rem; font-weight: 900;
       box-shadow: 0 12px 0 #7f1d1d, 0 15px 25px rgba(0,0,0,0.5);
       cursor: pointer; margin: 1.5rem auto; display: flex; align-items: center; justify-content: center;
-      user-select: none; -webkit-tap-highlight-color: transparent; transition: all 0.1s ease;
+      user-select: none; -webkit-tap-highlight-color: transparent; transition: all 0.2s ease;
+      text-align: center; padding: 1rem;
     }
-    .buzzer-btn:active { transform: translateY(8px); box-shadow: 0 4px 0 #7f1d1d; }
-    .buzzer-btn.disabled { opacity: 0.4; pointer-events: none; filter: grayscale(1); }
+    .buzzer-btn:active:not(.disabled) { transform: translateY(8px); box-shadow: 0 4px 0 #7f1d1d; }
+    .buzzer-btn.disabled { opacity: 0.6; pointer-events: none; }
+    
+    .buzzer-btn.first-buzz {
+      border-color: #065f46;
+      background: radial-gradient(circle, #10b981 0%, #059669 100%);
+      box-shadow: 0 12px 0 #064e3b, 0 0 30px rgba(16, 185, 129, 0.6);
+      animation: pulseGreen 1s infinite alternate;
+    }
+    @keyframes pulseGreen {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.05); }
+    }
+
+    .buzzer-btn.late-buzz {
+      border-color: #475569;
+      background: radial-gradient(circle, #334155 0%, #1e293b 100%);
+      box-shadow: 0 8px 0 #0f172a;
+      font-size: 1.3rem;
+    }
 
     .timer-box {
       background: #991b1b; padding: 0.8rem 1.5rem; border-radius: 12px;
@@ -964,9 +984,6 @@
 
       socket.emit('pressBuzzer', { name: currentName, teamKey: currentKey });
       hasBuzzed = true;
-      document.getElementById('buzzerBtn').classList.add('disabled');
-      document.getElementById('playerStatus').textContent = 'Ti sei prenotato!';
-      document.getElementById('playerStatus').style.color = 'var(--success)';
     }
 
     function renderQueue(queue) {
@@ -1143,6 +1160,7 @@
       renderCategories(selectedCategories);
     });
 
+    // AGGIORNAMENTO DINAMICO SCHERMO GIOCATORE CON ESITO BUZZ
     socket.on('buzzerQueueUpdated', (queue) => {
       renderQueue(queue);
 
@@ -1150,14 +1168,52 @@
         pauseYouTubeAudio();
       }
 
-      if (!isPhase2Active && queue.length === 0) {
-        hasBuzzed = false;
-        const buzzerBtn = document.getElementById('buzzerBtn');
-        if (buzzerBtn) buzzerBtn.classList.remove('disabled');
-        const status = document.getElementById('playerStatus');
-        if (status) {
-          status.textContent = 'Pronto per il buzzer!';
-          status.style.color = 'var(--text-muted)';
+      const buzzerBtn = document.getElementById('buzzerBtn');
+      const status = document.getElementById('playerStatus');
+
+      if (!isPhase2Active) {
+        if (queue.length === 0) {
+          // Reset completo: pronto a buzzare
+          hasBuzzed = false;
+          if (buzzerBtn) {
+            buzzerBtn.className = 'buzzer-btn';
+            buzzerBtn.textContent = 'BUZZ!';
+          }
+          if (status) {
+            status.textContent = 'Pronto per il buzzer!';
+            status.style.color = 'var(--text-muted)';
+          }
+        } else {
+          // Trova la posizione del dispositivo corrente nella coda
+          const myIndex = queue.findIndex(item => item.socketId === socket.id);
+
+          if (myIndex === 0) {
+            // È STATO IL PRIMO!
+            if (buzzerBtn) {
+              buzzerBtn.className = 'buzzer-btn disabled first-buzz';
+              buzzerBtn.textContent = '🏆 PRIMO!';
+            }
+            if (status) {
+              status.textContent = '🏆 SEI STATO IL PRIMO A PRENOTARTI!';
+              status.style.color = 'var(--success)';
+            }
+          } else if (myIndex > 0) {
+            // È ARRIVATO DOPO
+            if (buzzerBtn) {
+              buzzerBtn.className = 'buzzer-btn disabled late-buzz';
+              buzzerBtn.textContent = `#${myIndex + 1}`;
+            }
+            if (status) {
+              status.textContent = `❌ TROPPO TARDI! Sei arrivato #${myIndex + 1}`;
+              status.style.color = 'var(--error)';
+            }
+          } else {
+            // Non ha ancora buzzato ma qualcun altro è già in coda
+            if (status) {
+              status.textContent = `Qualcuno ha premuto il buzzer (${queue[0].name})`;
+              status.style.color = 'var(--accent)';
+            }
+          }
         }
       }
     });
@@ -1190,8 +1246,9 @@
       
       const buzzerBtn = document.getElementById('buzzerBtn');
       if (buzzerBtn) {
+        buzzerBtn.className = 'buzzer-btn';
+        buzzerBtn.textContent = 'BUZZ!';
         buzzerBtn.style.display = 'flex';
-        buzzerBtn.classList.remove('disabled');
       }
 
       const p2Panel = document.getElementById('playerPhase2Panel');
