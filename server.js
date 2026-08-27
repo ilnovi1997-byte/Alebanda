@@ -33,6 +33,7 @@ let turnIndex = 0;
 let turnPattern = [];
 let leadingTeam = "A";
 let customStartTimes = {};
+let currentActiveCategoryData = null;
 
 let perksState = {
   A: {
@@ -58,6 +59,7 @@ io.on("connection", (socket) => {
     selectedCategories,
     perksState,
     customStartTimes,
+    currentActiveCategoryData,
   });
 
   socket.on("updateTeamNames", (names) => {
@@ -118,6 +120,7 @@ io.on("connection", (socket) => {
     playedSongIds = [];
     currentSong = null;
     buzzerQueue = [];
+    currentActiveCategoryData = null;
     io.emit("top30Reset", { totalSongs: songsList.length });
     io.emit("buzzerQueueUpdated", buzzerQueue);
   });
@@ -176,6 +179,7 @@ io.on("connection", (socket) => {
     ];
 
     turnIndex = 0;
+    currentActiveCategoryData = null;
 
     io.emit("phase2Started", {
       turnPattern,
@@ -185,21 +189,29 @@ io.on("connection", (socket) => {
     });
   });
 
-  socket.on("selectCategory", (categoryId) => {
-    if (!selectedCategories.includes(categoryId)) {
-      selectedCategories.push(categoryId);
-
-      io.emit("categorySelectedForHost", {
-        categoryId,
-        selectedCategories,
-        currentTurnTeam: turnPattern[turnIndex],
-      });
+  // Riceve la categoria e l'array mescolato di 5 canzoni
+  socket.on("categorySelectedWithShuffledSongs", (categoryData) => {
+    if (!selectedCategories.includes(categoryData.id)) {
+      selectedCategories.push(categoryData.id);
     }
+    currentActiveCategoryData = categoryData;
+
+    io.emit("categoryActivatedForAll", {
+      category: currentActiveCategoryData,
+      selectedCategories,
+      currentTurnTeam: turnPattern[turnIndex],
+    });
+  });
+
+  // Notifica la traccia attiva in riproduzione nella Fase 2
+  socket.on("categorySongPlaying", ({ songIndex, song }) => {
+    io.emit("assistantCategorySongPlaying", { songIndex, song });
   });
 
   socket.on("finishCategoryRound", () => {
     turnIndex++;
     const nextTeam = turnPattern[turnIndex] || null;
+    currentActiveCategoryData = null;
 
     if (selectedCategories.length >= 10 || !nextTeam) {
       let winnerText = "";
@@ -260,6 +272,7 @@ io.on("connection", (socket) => {
     playedSongIds = [];
     currentSong = null;
     selectedCategories = [];
+    currentActiveCategoryData = null;
     turnIndex = 0;
     turnPattern = [];
     buzzerQueue = [];

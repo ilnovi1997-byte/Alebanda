@@ -104,7 +104,6 @@
     .mobile-container { width: 100%; max-width: 480px; text-align: center; }
     .team-select-btn { width: 100%; padding: 1.2rem; border-radius: 12px; border: none; font-size: 1.2rem; font-weight: bold; color: white; margin-bottom: 1rem; cursor: pointer; }
 
-    /* Stili Buzzer Dinamico */
     .buzzer-btn {
       width: 220px; height: 220px; border-radius: 50%; border: 8px solid #991b1b;
       background: radial-gradient(circle, #ef4444 0%, #dc2626 100%);
@@ -147,6 +146,24 @@
     .perk-badge.malus-active { background: #7f1d1d; color: #fca5a5; border: 1px solid #dc2626; }
     .perk-badge.malus-used { background: #1e293b; color: #64748b; text-decoration: line-through; }
 
+    .assistant-track-row {
+      padding: 0.6rem 0.8rem;
+      background: #0f172a;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+      border: 1px solid #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.2s ease;
+    }
+    .assistant-track-row.playing {
+      border-color: var(--accent);
+      background: rgba(245, 158, 11, 0.15);
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.3);
+    }
+
     .winner-card {
       background: var(--card-bg); border: 3px solid var(--accent); padding: 2.5rem 1.5rem;
       border-radius: 20px; text-align: center; max-width: 600px; width: 100%;
@@ -184,7 +201,7 @@
       </div>
       <div class="role-card" onclick="startAssistantView()">
         <h3>🎙️ Assistente / Regia</h3>
-        <p>Soluzioni e risposte in tempo reale dal telefono.</p>
+        <p>Soluzioni e durate in tempo reale dal telefono.</p>
       </div>
       <div class="role-card" onclick="showScreen('playerSetupScreen')">
         <h3>📱 Giocatore</h3>
@@ -512,15 +529,18 @@
         <div style="font-size: 0.8rem; text-transform: uppercase; color: var(--text-muted); font-weight: bold; margin-bottom: 0.3rem;">Stato Attuale:</div>
         <h3 id="assistantPhaseStatus" style="color: #fff; margin-bottom: 0.8rem;">In attesa di inizio gioco...</h3>
 
-        <div id="assistantSongContainer" style="background: #0f172a; padding: 1rem; border-radius: 10px; border: 1px solid var(--accent);">
-          <div style="font-size: 0.75rem; color: var(--accent); font-weight: bold; text-transform: uppercase; margin-bottom: 4px;">🎵 Soluzione Canzone in onda:</div>
+        <div id="assistantSongContainer" style="background: #0f172a; padding: 1rem; border-radius: 10px; border: 1px solid var(--accent); margin-bottom: 1rem;">
+          <div style="font-size: 0.75rem; color: var(--accent); font-weight: bold; text-transform: uppercase; margin-bottom: 4px;">🎵 Brano Attivo in Riproduzione:</div>
           <div id="assistantCurrentSongTitle" style="font-size: 1.15rem; font-weight: 900; color: #fff;">Nessun brano attivo</div>
           <div id="assistantCurrentSongArtist" style="font-size: 0.95rem; color: var(--text-muted); margin-top: 2px;">-</div>
+          <div id="assistantCurrentSongMeta" style="font-size: 0.85rem; color: var(--accent); margin-top: 6px; font-weight: bold;"></div>
         </div>
 
-        <!-- Lista 5 brani categoria attiva (se in Fase 2) -->
-        <div id="assistantCategorySongsList" style="margin-top: 1rem; display: none;">
-          <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: bold; margin-bottom: 0.5rem; text-transform: uppercase;">Tracce della Categoria:</div>
+        <!-- Lista 5 brani estratti nella categoria attiva per la Fase 2 -->
+        <div id="assistantCategorySongsList" style="display: none;">
+          <div style="font-size: 0.8rem; color: var(--accent); font-weight: bold; margin-bottom: 0.5rem; text-transform: uppercase;">
+            📋 Tracce Estratte per questa Categoria:
+          </div>
           <div id="assistantCatSongsRows"></div>
         </div>
       </div>
@@ -846,8 +866,7 @@
       if (!currentCategory || !currentCategory.songs[index]) return;
       currentActiveSong = currentCategory.songs[index];
       
-      // Aggiorna anche l'interfaccia assistente
-      updateAssistantSongDisplay(currentActiveSong.title, currentActiveSong.artist);
+      socket.emit('categorySongPlaying', { songIndex: index, song: currentActiveSong });
 
       if (isYtReady && currentActiveSong.youtubeId) {
         ytPlayer.cueVideoById(currentActiveSong.youtubeId);
@@ -919,7 +938,15 @@
 
     function pickCategory(id, isDisabled) {
       if (isDisabled) return;
-      socket.emit('selectCategory', id);
+      const rawCategory = categoriesData.find(c => c.id === id);
+      if (!rawCategory) return;
+
+      const randomizedCategory = {
+        ...rawCategory,
+        songs: shuffleArray(rawCategory.songs)
+      };
+
+      socket.emit('categorySelectedWithShuffledSongs', randomizedCategory);
     }
 
     function finishCategoryRound() {
@@ -1013,11 +1040,48 @@
       }).join('');
     }
 
-    function updateAssistantSongDisplay(title, artist) {
+    function updateAssistantSongDisplay(title, artist, duration = null, startTime = null) {
       const titleEl = document.getElementById('assistantCurrentSongTitle');
       const artistEl = document.getElementById('assistantCurrentSongArtist');
-      if (titleEl) titleEl.textContent = title || "In attesa...";
+      const metaEl = document.getElementById('assistantCurrentSongMeta');
+      
+      if (titleEl) titleEl.textContent = title || "Nessun brano attivo";
       if (artistEl) artistEl.textContent = artist || "-";
+      
+      if (metaEl) {
+        if (duration !== null && duration !== undefined) {
+          const startTxt = (startTime !== null && startTime !== undefined) ? ` | Start: ${startTime}s` : '';
+          metaEl.textContent = `⏱️ Durata Snippet: ${duration}s${startTxt}`;
+        } else {
+          metaEl.textContent = '';
+        }
+      }
+    }
+
+    function renderAssistantCategorySongs(songs, activeIndex = -1) {
+      const assistantCatBox = document.getElementById('assistantCategorySongsList');
+      const assistantRows = document.getElementById('assistantCatSongsRows');
+      if (!assistantCatBox || !assistantRows) return;
+
+      if (!songs || songs.length === 0) {
+        assistantCatBox.style.display = 'none';
+        assistantRows.innerHTML = '';
+        return;
+      }
+
+      assistantCatBox.style.display = 'block';
+      assistantRows.innerHTML = songs.map((s, idx) => `
+        <div class="assistant-track-row ${idx === activeIndex ? 'playing' : ''}" id="asstRow_${idx}">
+          <div>
+            <strong>#${idx + 1}</strong>: ${s.title}
+            <div style="font-size: 0.8rem; color: var(--text-muted);">${s.artist}</div>
+          </div>
+          <div style="text-align: right;">
+            <span style="display: block; font-size: 0.75rem; color: var(--accent); font-weight: bold;">⏱️ ${s.duration || 10}s</span>
+            ${idx === activeIndex ? '<span style="font-size: 0.75rem; color: var(--success); font-weight: bold;">▶️ IN ONDA</span>' : ''}
+          </div>
+        </div>
+      `).join('');
     }
 
     function joinTeam(teamCode) {
@@ -1108,13 +1172,17 @@
         updatePlayerPerksDisplay();
       }
 
+      if (data.currentActiveCategoryData) {
+        currentCategory = data.currentActiveCategoryData;
+        renderAssistantCategorySongs(currentCategory.songs);
+      }
+
       if (data.currentSong) {
         currentActiveSong = data.currentSong;
         document.getElementById('songCounter').textContent = `Canzone ${data.progressCount} di ${data.totalSongs}`;
         document.getElementById('btnPlayAudio').disabled = false;
         if (isYtReady) ytPlayer.cueVideoById(currentActiveSong.youtubeId);
-
-        updateAssistantSongDisplay(currentActiveSong.title, currentActiveSong.artist);
+        updateAssistantSongDisplay(currentActiveSong.title, currentActiveSong.artist, currentActiveSong.duration, currentActiveSong.startTime);
       }
     });
 
@@ -1134,10 +1202,9 @@
       stopTimerManual();
       if (isYtReady && currentActiveSong.youtubeId) ytPlayer.cueVideoById(currentActiveSong.youtubeId);
 
-      // Aggiorna Regia Assistente
       const phaseStatus = document.getElementById('assistantPhaseStatus');
       if (phaseStatus) phaseStatus.textContent = `Fase 1: Canzone ${data.progressCount} di ${data.totalSongs}`;
-      updateAssistantSongDisplay(currentActiveSong.title, currentActiveSong.artist);
+      updateAssistantSongDisplay(currentActiveSong.title, currentActiveSong.artist, currentActiveSong.duration, currentActiveSong.startTime);
     });
 
     socket.on('top30Finished', () => {
@@ -1178,37 +1245,20 @@
       }
     });
 
-    socket.on('categorySelectedForHost', (data) => {
-      const rawCategory = categoriesData.find(c => c.id === data.categoryId);
-      if (!rawCategory) return;
-
-      currentCategory = {
-        ...rawCategory,
-        songs: shuffleArray(rawCategory.songs)
-      };
+    socket.on('categoryActivatedForAll', (data) => {
+      currentCategory = data.category;
 
       const mobileCatEl = document.getElementById('mobileActiveCategory');
       if (mobileCatEl) mobileCatEl.textContent = `${currentCategory.icon} ${currentCategory.name}`;
 
-      // Aggiorna Schermata Assistente con tutti e 5 i brani in chiaro
       const phaseStatus = document.getElementById('assistantPhaseStatus');
       if (phaseStatus) phaseStatus.textContent = `Fase 2: ${currentCategory.icon} ${currentCategory.name}`;
-
-      const assistantCatBox = document.getElementById('assistantCategorySongsList');
-      const assistantRows = document.getElementById('assistantCatSongsRows');
-      if (assistantCatBox && assistantRows) {
-        assistantCatBox.style.display = 'block';
-        assistantRows.innerHTML = currentCategory.songs.map((s, idx) => `
-          <div style="padding: 0.5rem; background: #0f172a; border-radius: 6px; margin-bottom: 4px; font-size: 0.85rem; border-left: 3px solid var(--accent);">
-            <strong>#${idx + 1}</strong>: ${s.title} <span style="color: var(--text-muted);">- ${s.artist}</span>
-          </div>
-        `).join('');
-      }
+      renderAssistantCategorySongs(currentCategory.songs);
+      updateAssistantSongDisplay("In attesa di avvio traccia...", "-");
 
       const activeTitle = document.getElementById('activeCategoryTitle');
       if (activeTitle) {
         activeTitle.textContent = `${currentCategory.icon} ${currentCategory.name}`;
-        
         const listEl = document.getElementById('categorySongsList');
         listEl.innerHTML = currentCategory.songs.map((song, i) => `
           <div class="song-row">
@@ -1223,7 +1273,22 @@
           </div>
         `).join('');
 
-        showScreen('activeCategoryScreen');
+        const hostScreen = document.getElementById('hostScreen');
+        const catScreen = document.getElementById('categoriesScreen');
+        if ((hostScreen && hostScreen.classList.contains('active')) || (catScreen && catScreen.classList.contains('active'))) {
+          showScreen('activeCategoryScreen');
+        }
+      }
+    });
+
+    socket.on('assistantCategorySongPlaying', ({ songIndex, song }) => {
+      const effectiveStart = (currentCategory && customStartTimes[currentCategory.id] !== undefined)
+        ? customStartTimes[currentCategory.id]
+        : (song.startTime || 0);
+
+      updateAssistantSongDisplay(`[Traccia #${songIndex + 1}] ${song.title}`, song.artist, song.duration || 10, effectiveStart);
+      if (currentCategory && currentCategory.songs) {
+        renderAssistantCategorySongs(currentCategory.songs, songIndex);
       }
     });
 
@@ -1232,12 +1297,16 @@
       const mobileCatEl = document.getElementById('mobileActiveCategory');
       if (mobileCatEl) mobileCatEl.textContent = "In attesa di selezione...";
       
-      const assistantCatBox = document.getElementById('assistantCategorySongsList');
-      if (assistantCatBox) assistantCatBox.style.display = 'none';
+      renderAssistantCategorySongs([]);
       updateAssistantSongDisplay("Nessun brano attivo", "-");
 
-      const catScreen = document.getElementById('categoriesScreen');
-      if (catScreen) showScreen('categoriesScreen');
+      const phaseStatus = document.getElementById('assistantPhaseStatus');
+      if (phaseStatus) phaseStatus.textContent = "Fase 2: Selezione Categorie";
+
+      const activeCatScreen = document.getElementById('activeCategoryScreen');
+      if (activeCatScreen && activeCatScreen.classList.contains('active')) {
+        showScreen('categoriesScreen');
+      }
     });
 
     socket.on('gameFinishedWinnerProclaimed', (data) => {
@@ -1353,8 +1422,7 @@
       const btnPhase2 = document.getElementById('btnGoToPhase2');
       if (btnPhase2) btnPhase2.style.display = 'none';
 
-      const assistantCatBox = document.getElementById('assistantCategorySongsList');
-      if (assistantCatBox) assistantCatBox.style.display = 'none';
+      renderAssistantCategorySongs([]);
       updateAssistantSongDisplay("Nessun brano attivo", "-");
 
       showScreen('homeScreen');
