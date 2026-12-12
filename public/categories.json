@@ -4,11 +4,46 @@
     "name": "Billions",
     "icon": "💎",
     "songs": [
-      { "id": 101, "title": "DEATH BED", "artist": "POWFU", "youtubeId": "YJET8KicY9g", "startTime": 0, "duration": 45 },
-      { "id": 102, "title": "Clint Eastwood", "artist": "GORILLAZ", "youtubeId": "J6jn6d4n4lc", "startTime": 0, "duration": 45 },
-      { "id": 103, "title": "Cradles", "artist": "Sub Urban", "youtubeId": "OE140zsQ08I", "startTime": 0, "duration": 45 },
-      { "id": 104, "title": "Glimpse of Us", "artist": "Joji", "youtubeId": "_x3UltzBxjw", "startTime": 0, "duration": 45 },
-      { "id": 105, "title": "The Less I Know The Better", "artist": "Tame Impala", "youtubeId": "O2lzmpEs29M", "startTime": 0, "duration": 45 }
+      {
+        "id": 101,
+        "title": "Babydoll",
+        "artist": "Dominic Fike",
+        "youtubeId": "pTmwTQrY3Ts",
+        "startTime": 0,
+        "duration": 45
+      },
+      {
+        "id": 102,
+        "title": "We are the people",
+        "artist": "Empire of the Sun",
+        "youtubeId": "2rm0gwqCR_0",
+        "startTime": 0,
+        "duration": 45
+      },
+      {
+        "id": 103,
+        "title": "Enjoy the Silence",
+        "artist": "Depeche Mode",
+        "youtubeId": "p-JCOpNuoIw",
+        "startTime": 0,
+        "duration": 45
+      },
+      {
+        "id": 104,
+        "title": "Stan",
+        "artist": "Eminem, Dido",
+        "youtubeId": "S-smUALTlFM",
+        "startTime": 0,
+        "duration": 45
+      },
+      {
+        "id": 105,
+        "title": "Maps",
+        "artist": "Maroon 5",
+        "youtubeId": "Y7ix6RITXM0",
+        "startTime": 0,
+        "duration": 45
+      }
     ]
   },
   {
@@ -16,47 +51,146 @@
     "name": "Rock",
     "icon": "🎸",
     "songs": [
-      { "id": 201, "title": "Chop Suey", "artist": "System Of A Down", "youtubeId": "EsgmN9PKr_Y", "startTime": 0, "duration": 45 },
-      { "id": 202, "title": "Song 2", "artist": "Blur", "youtubeId": "Pu6Mid2a428", "startTime": 0, "duration": 45 },
-      { "id": 203, "title": "Mr. Brightside", "artist": "The Killers", "youtubeId": "j8tZs6G_h7U", "startTime": 0, "duration": 45 },
-      { "id": 204, "title": "Take Me Out", "artist": "Franz Ferdinand", "youtubeId": "A8IcedBzs14", "startTime": 0, "duration": 45 },
-      { "id": 205, "title": "Thunderstruck", "artist": "AC/DC", "youtubeId": "skwZ5MQ7CfE", "startTime": 0, "duration": 45 }
+      {
+        "id": 201,
+        "title": "No Surpries",
+        "artist": "Radiohead",
+        "youtubeId": "u5CVsCnxyXg",
+        "startTime": 0,
+        "duration": 45
+      },
+      {
+        "id": 202,
+        "title": "Paint It, Black",
+        "artist": "The Rolling Stones",
+        "youtubeId": "O4irXQhgMqg",
+        "startTime": 0,
+        "duration": 45
+      },
+      {
+        "id": 203,
+        "title": "Wind of Change",
+        "artist": "Scorpions",
+        "youtubeId": "mZ2BueFde9A",
+        "startTime": 0,
+        "duration": 45
+      },
+      {
+        "id": 204,
+        "title": "All The Small Things",
+        "artist": "Blink-182",
+        "youtubeId": "r8RxevrNrbs",
+        "startTime": 0,
+        "duration": 45
+      },
+      {
+        "id": 205,
+        "title": "Otherside",
+        "artist": "RHCP",
+        "youtubeId": "NHH8ENlkMC0",
+        "startTime": 0,
+        "duration": 45
+      }
     ]
   },
   {
     "id": 3,
-    "name": "Internazionali 80",
+    "name": "Sigle Cartoni Animati",
     "icon": "🕺",
-    "songs": [
-      { "id": 301, "title": "You Spin Me Round", "artist": "Dead or Alive", "youtubeId": "MbUK7tRP4u0", "startTime": 0, "duration": 45 },
-      { "id": 302, "title": "Everybody Wants to Rule the World", "artist": "Tears for Fears", "youtubeId": "tSBWmxwT8So", "startTime": 0, "duration": 45 },
-      { "id": 303, "title": "Forever Young", "artist": "Alphaville", "youtubeId": "-ym0I1D8PfA", "startTime": 0, "duration": 45 },
-      { "id": 304, "title": "Don't Dream It's Over", "artist": "Crowded House", "youtubeId": "TLLIGimgXSY", "startTime": 0, "duration": 45 },
-      { "id": 305, "title": "Your Love", "artist": "The Outfield", "youtubeId": "Z0OXRP-B200", "startTime": 0, "duration": 45 }
-    ]
+    "songs": []
   },
   {
     "id": 4,
     "name": "One Hit Wonder",
     "icon": "🌟",
     "songs": [
-      { "id": 401, "title": "Pumped Up Kicks", "artist": "Foster The People", "youtubeId": "0DOv0-2yyfE", "startTime": 0, "duration": 45 },
-      { "id": 402, "title": "Beach Weather", "artist": "Sex, Drugs, Etc", "youtubeId": "q_3gUUioyjs", "startTime": 0, "duration": 45 },
-      { "id": 403, "title": "Crazy", "artist": "Gnarls Barkley", "youtubeId": "U0EW0s1fN-8", "startTime": 0, "duration": 45 },
-      { "id": 404, "title": "Beautiful Things", "artist": "Benson Boone", "youtubeId": "qKOMEWKrvb4", "startTime": 0, "duration": 45 },
-      { "id": 405, "title": "What's Up?", "artist": "4 Non Blondes", "youtubeId": "ncNMjAPXXcQ", "startTime": 0, "duration": 45 }
+      {
+        "id": 401,
+        "title": "Sugar, Sugar",
+        "artist": "The Archies",
+        "youtubeId": "yGcoyCOQQPE",
+        "startTime": 0,
+        "duration": 45
+      },
+      {
+        "id": 402,
+        "title": "Funkytown",
+        "artist": "Lipps Inc.",
+        "youtubeId": "NkIr7GqbJ-0",
+        "startTime": 0,
+        "duration": 45
+      },
+      {
+        "id": 403,
+        "title": "In the Summertime",
+        "artist": "Mungo Jerry",
+        "youtubeId": "iokgq4I0OM8",
+        "startTime": 0,
+        "duration": 45
+      },
+      {
+        "id": 404,
+        "title": "I'll be there for you",
+        "artist": "The Rembrandts",
+        "youtubeId": "QOCEHSCaaFQ",
+        "startTime": 0,
+        "duration": 45
+      },
+      {
+        "id": 405,
+        "title": "Disco Inferno",
+        "artist": "The Trammps",
+        "youtubeId": "GOLsAI2kKKA",
+        "startTime": 0,
+        "duration": 45
+      }
     ]
   },
   {
     "id": 5,
-    "name": "TikTok",
+    "name": "WGM",
     "icon": "📱",
     "songs": [
-      { "id": 501, "title": "Lush Life", "artist": "Zara Larson", "youtubeId": "aAXLhvrfaT8", "startTime": 0, "duration": 45 },
-      { "id": 502, "title": "back to friends", "artist": "Sombr", "youtubeId": "Pb6r6I1dmJA", "startTime": 0, "duration": 45 },
-      { "id": 503, "title": "fermate la guerra", "artist": "il vagabondo detto houston", "youtubeId": "qbW90Ptemr0", "startTime": 0, "duration": 45 },
-      { "id": 504, "title": "that's so true", "artist": "gracie adams", "youtubeId": "K57UcxcvqnM", "startTime": 0, "duration": 45 },
-      { "id": 505, "title": "self aware", "artist": "temper city", "youtubeId": "9wXLEQm_RTY", "startTime": 0, "duration": 45 }
+      {
+        "id": 501,
+        "title": "Born to die",
+        "artist": "Lana Del Rey",
+        "youtubeId": "uN46mvvLauQ",
+        "startTime": 15,
+        "duration": 60
+      },
+      {
+        "id": 502,
+        "title": "The One That Got Away",
+        "artist": "Katy Perry",
+        "youtubeId": "2ljKgfeDi-c",
+        "startTime": 0,
+        "duration": 45
+      },
+      {
+        "id": 503,
+        "title": "One Last Time",
+        "artist": "Ariana Grande",
+        "youtubeId": "3RfeSrrbxPI",
+        "startTime": 0,
+        "duration": 45
+      },
+      {
+        "id": 504,
+        "title": "Burn",
+        "artist": "Ellie Goulding",
+        "youtubeId": "VRcQsgjo7ZQ",
+        "startTime": 0,
+        "duration": 45
+      },
+      {
+        "id": 505,
+        "title": "Crazy In Love",
+        "artist": "Beyonce, Jay Z",
+        "youtubeId": "1CyfbRogjlg",
+        "startTime": 0,
+        "duration": 45
+      }
     ]
   },
   {
@@ -64,11 +198,46 @@
     "name": "Cantautorato",
     "icon": "✍️",
     "songs": [
-      { "id": 601, "title": "L'anno che verrà", "artist": "Lucio Dalla", "youtubeId": "VASTJAdvwMA", "startTime": 0, "duration": 45 },
-      { "id": 602, "title": "Diamante", "artist": "Zucchero", "youtubeId": "80pf0Y-QE8g", "startTime": 0, "duration": 45 },
-      { "id": 603, "title": "Via con me", "artist": "Paolo Conte", "youtubeId": "0o_rGhcBgME", "startTime": 0, "duration": 45 },
-      { "id": 604, "title": "Sotto il segno dei pesci", "artist": "Antonello Venditti", "youtubeId": "J6bGSdYfH08", "startTime": 0, "duration": 45 },
-      { "id": 605, "title": "Cirano", "artist": "Francesco Guccini", "youtubeId": "hmBTS9-IOcU", "startTime": 0, "duration": 45 }
+      {
+        "id": 601,
+        "title": "Emozioni",
+        "artist": "Lucio Battisti",
+        "youtubeId": "1zpGJ49upxw",
+        "startTime": 15,
+        "duration": 60
+      },
+      {
+        "id": 602,
+        "title": "Io che non vivo",
+        "artist": "Pino Donaggio",
+        "youtubeId": "T9d0_dBXABg",
+        "startTime": 0,
+        "duration": 45
+      },
+      {
+        "id": 603,
+        "title": "L'appuntamento",
+        "artist": "Ornella Vanoni",
+        "youtubeId": "o21TVvuReDI",
+        "startTime": 0,
+        "duration": 45
+      },
+      {
+        "id": 604,
+        "title": "Diamante",
+        "artist": "Zucchero",
+        "youtubeId": "80pf0Y-QE8g",
+        "startTime": 45,
+        "duration": 90
+      },
+      {
+        "id": 605,
+        "title": "Amore Disperato",
+        "artist": "Nada",
+        "youtubeId": "syYgio-zR0g",
+        "startTime": 0,
+        "duration": 60
+      }
     ]
   },
   {
@@ -76,11 +245,46 @@
     "name": "Trap/Rap",
     "icon": "🎤",
     "songs": [
-      { "id": 701, "title": "Chic", "artist": "Izi", "youtubeId": "Nww6XRfFgkI", "startTime": 0, "duration": 45 },
-      { "id": 702, "title": "Tristano e Isotta", "artist": "Kid yugi", "youtubeId": "w5SPLF7R8ek", "startTime": 0, "duration": 45 },
-      { "id": 703, "title": "King del Rap", "artist": "Marracash", "youtubeId": "6FtzpY4iOO8", "startTime": 0, "duration": 45 },
-      { "id": 704, "title": "Volgare", "artist": "Lazza/Tedua", "youtubeId": "5qgOvYfD2wQ", "startTime": 0, "duration": 45 },
-      { "id": 705, "title": "Veleno 6", "artist": "Madman/Gemitaiz", "youtubeId": "qEVpoqAoS30", "startTime": 0, "duration": 45 }
+      {
+        "id": 701,
+        "title": "Sentire La Musica",
+        "artist": "Kid Yugi",
+        "youtubeId": "3k8HRuJ7Qmk",
+        "startTime": 0,
+        "duration": 45
+      },
+      {
+        "id": 702,
+        "title": "Serpenti A Sonagli",
+        "artist": "Sfera Ebbasta",
+        "youtubeId": "xZ6kOuBuQqg",
+        "startTime": 0,
+        "duration": 45
+      },
+      {
+        "id": 703,
+        "title": "Mon Fre",
+        "artist": "Shiva, Emis Killa",
+        "youtubeId": "RlvU40TIpU0",
+        "startTime": 0,
+        "duration": 45
+      },
+      {
+        "id": 704,
+        "title": "Fortuna",
+        "artist": "Sayf,22simba",
+        "youtubeId": "MqXZm2WmZ74",
+        "startTime": 0,
+        "duration": 45
+      },
+      {
+        "id": 705,
+        "title": "Cambiare Adesso",
+        "artist": "DPG",
+        "youtubeId": "UtrIpEX0etM",
+        "startTime": 0,
+        "duration": 45
+      }
     ]
   },
   {
@@ -88,11 +292,46 @@
     "name": "Sanremo",
     "icon": "💐",
     "songs": [
-      { "id": 801, "title": "La genesi del tuo colore", "artist": "Irama", "youtubeId": "p7H-hWbDcIs", "startTime": 0, "duration": 45 },
-      { "id": 802, "title": "Gli uomini non cambiano", "artist": "Mia Martini", "youtubeId": "fCp2usUYmHI", "startTime": 0, "duration": 45 },
-      { "id": 803, "title": "Mai dire mai", "artist": "Willie Peyote", "youtubeId": "c4QQEHtKKyE", "startTime": 0, "duration": 45 },
-      { "id": 804, "title": "Gente di mare", "artist": "Umberto Tozzi & Raf", "youtubeId": "6Zv-OuJpx50", "startTime": 0, "duration": 45 },
-      { "id": 805, "title": "Nonno Hollywood", "artist": "Enrico Nigiotti", "youtubeId": "vJB3xe9Oc1A", "startTime": 0, "duration": 45 }
+      {
+        "id": 801,
+        "title": "Polvere",
+        "artist": "Olly",
+        "youtubeId": "zdWSR8Z_v0Y",
+        "startTime": 0,
+        "duration": 45
+      },
+      {
+        "id": 802,
+        "title": "Straordinario",
+        "artist": "Chiaro Galiazzo",
+        "youtubeId": "MrjMLBuoycg",
+        "startTime": 0,
+        "duration": 45
+      },
+      {
+        "id": 803,
+        "title": "Come Foglie",
+        "artist": "Malika Ayane",
+        "youtubeId": "Bp9o-XZbEcw",
+        "startTime": 0,
+        "duration": 45
+      },
+      {
+        "id": 804,
+        "title": "Vattene Amore",
+        "artist": "Mietta, Amedeo Minghi",
+        "youtubeId": "esJHQupqqXY",
+        "startTime": 0,
+        "duration": 45
+      },
+      {
+        "id": 805,
+        "title": "Uomo che cade",
+        "artist": "Tredici Pietro",
+        "youtubeId": "yqNyms7IYTQ",
+        "startTime": 0,
+        "duration": 45
+      }
     ]
   },
   {
@@ -100,11 +339,46 @@
     "name": "Indie",
     "icon": "☕",
     "songs": [
-      { "id": 901, "title": "La fine dei vent'anni", "artist": "Motta", "youtubeId": "CYIgLu2Ga_s", "startTime": 0, "duration": 45 },
-      { "id": 902, "title": "Tetris", "artist": "Pinguini Tattici Nucleari", "youtubeId": "_a7b_eJqWsI", "startTime": 0, "duration": 45 },
-      { "id": 903, "title": "Il mondo prima", "artist": "Tre Allegri Ragazzi Morti", "youtubeId": "V3E8T5URCH4", "startTime": 0, "duration": 45 },
-      { "id": 904, "title": "Mancarsi", "artist": "Comacose", "youtubeId": "Z1jZOTmtxZI", "startTime": 0, "duration": 45 },
-      { "id": 905, "title": "Tazza di te", "artist": "Galeffi", "youtubeId": "S6HLySbEsww", "startTime": 0, "duration": 45 }
+      {
+        "id": 901,
+        "title": "La Luna e la Gatta",
+        "artist": "Takagi & Ketra, Tommaso Paradiso, Jovanotti",
+        "youtubeId": "1u5VUf8-GcM",
+        "startTime": 0,
+        "duration": 45
+      },
+      {
+        "id": 902,
+        "title": "Gravità",
+        "artist": "Frah Quintale",
+        "youtubeId": "A7TlpHRHlwM",
+        "startTime": 0,
+        "duration": 45
+      },
+      {
+        "id": 903,
+        "title": "Martelli",
+        "artist": "Gazzelle",
+        "youtubeId": "r3sPD_1NY_g",
+        "startTime": 0,
+        "duration": 45
+      },
+      {
+        "id": 904,
+        "title": "Lettera al Prossimo",
+        "artist": "Eugenio in Via Di Gioia",
+        "youtubeId": "Bpsp4FJctKw",
+        "startTime": 0,
+        "duration": 45
+      },
+      {
+        "id": 905,
+        "title": "Bella Giornata",
+        "artist": "Rares",
+        "youtubeId": "RIax1CL54-s",
+        "startTime": 0,
+        "duration": 45
+      }
     ]
   },
   {
@@ -112,11 +386,46 @@
     "name": "MISTERY",
     "icon": "❓",
     "songs": [
-      { "id": 1001, "title": "SUPERMAN", "artist": "main theme", "youtubeId": "QmHhIDUrdVA", "startTime": 0, "duration": 45 },
-      { "id": 1002, "title": "il favoloso mondo di Amelie", "artist": "main theme", "youtubeId": "znfYwABeSZ0", "startTime": 0, "duration": 45 },
-      { "id": 1003, "title": "Schindler's list", "artist": "main theme", "youtubeId": "057A1RdssoU", "startTime": 0, "duration": 45 },
-      { "id": 1004, "title": "one upon a time in america", "artist": "main theme", "youtubeId": "o2seI9_MsnM", "startTime": 0, "duration": 45 },
-      { "id": 1005, "title": "Lo Squalo", "artist": "main theme", "youtubeId": "BX3bN5YeiQs", "startTime": 0, "duration": 45 }
+      {
+        "id": 1001,
+        "title": "“Potrebbe andar peggio! Potrebbe... piovere!”.",
+        "artist": "Frankenstein Junior",
+        "youtubeId": "91xsHpuU6bU",
+        "startTime": 0,
+        "duration": 45
+      },
+      {
+        "id": 1002,
+        "title": "“Mi piace l’odore del napalm al mattino”.",
+        "artist": "Apocalypse Now",
+        "youtubeId": "MzQPTdDwtVk",
+        "startTime": 0,
+        "duration": 45
+      },
+      {
+        "id": 1003,
+        "title": "“Io ne ho viste cose che voi umani non potreste immaginarvi”.",
+        "artist": "Blade Runner",
+        "youtubeId": "Rvqm_1NhgR4",
+        "startTime": 0,
+        "duration": 45
+      },
+      {
+        "id": 1004,
+        "title": "”Strade? Dove stiamo andando non c’è bisogno di strade!“.",
+        "artist": "Ritorno al futuro",
+        "youtubeId": "tEokZjSw5S4",
+        "startTime": 0,
+        "duration": 45
+      },
+      {
+        "id": 1005,
+        "title": "“Io non sono cattiva. È che mi disegnano così”.",
+        "artist": "Chi ha incastrato Roger Rabbit",
+        "youtubeId": "gmWmSzm4VUw",
+        "startTime": 32,
+        "duration": 54
+      }
     ]
   }
 ]
