@@ -174,12 +174,28 @@
       100% { transform: scale(1); opacity: 1; }
     }
 
+    .toast-banner {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: bold;
+      padding: 0.8rem 1.4rem;
+      border-radius: 10px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      z-index: 9999;
+      display: none;
+    }
+
     #yt-player-container { display: none; }
   </style>
 </head>
 <body>
 
   <div id="yt-player-container"><div id="yt-player"></div></div>
+  <div id="toastBanner" class="toast-banner"></div>
 
   <!-- 1. HOMEPAGE -->
   <div id="homeScreen" class="screen active">
@@ -443,7 +459,7 @@
       <div class="game-box">
         <h3>Istruzioni Fase 2</h3>
         <p style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.5;">
-          Clicca su <strong>▶️ Riproduci</strong>. Allo scadere dell'anteprima parte il timer di 5 secondi per la risposta.
+          Clicca su <strong>▶️ Riproduci</strong> per far partire lo snippet della traccia. Allo scadere dell'anteprima parte automaticamente il timer di 5 secondi per la risposta.
         </p>
 
         <div class="manual-timer-box">
@@ -615,6 +631,8 @@
     let myName = '';
     let hasBuzzed = false;
     let isPhase2Active = false;
+    let selectedCategories = [];
+    let currentTurnTeam = 'A';
 
     let teamNames = { A: "Squadra Rossa", B: "Squadra Blu" };
 
@@ -622,6 +640,7 @@
     let isYtReady = false;
     let currentActiveSong = null;
     let snippetTimeout = null;
+    let pendingSnippetPlay = false;
 
     let categoriesData = [];
     let currentCategory = null;
@@ -630,6 +649,17 @@
 
     const BONUS_NAMES = ["INIZIALI", "MINUTAGGIO", "FURTO", "SKIP"];
     const MALUS_NAMES = ["CANTALE", "CATEGORIA", "ZITTO", "4/5"];
+
+    function showToast(message) {
+      const banner = document.getElementById('toastBanner');
+      if (!banner) return;
+      banner.textContent = message;
+      banner.style.display = 'block';
+      clearTimeout(banner._hideTimeout);
+      banner._hideTimeout = setTimeout(() => {
+        banner.style.display = 'none';
+      }, 3000);
+    }
 
     function shuffleArray(array) {
       const shuffled = [...array];
@@ -643,6 +673,15 @@
     let answerTimer = null;
     let timeLeft = 5;
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    // Sblocca AudioContext alla prima interazione dell'utente
+    function unlockAudioContext() {
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+    document.addEventListener('pointerdown', unlockAudioContext, { passive: true });
+    document.addEventListener('keydown', unlockAudioContext, { passive: true });
 
     socket.on('connect', () => {
       const savedName = localStorage.getItem('alebanda_playerName');
@@ -672,6 +711,7 @@
         .then(cats => { 
           categoriesData = cats; 
           populateMinutaggioCategorySelect();
+          renderCategories(selectedCategories, currentTurnTeam);
         })
         .catch(err => console.log(err));
 
@@ -693,7 +733,7 @@
       if (!nameA && !nameB) return alert("Inserisci almeno un nome per la squadra!");
 
       socket.emit('updateTeamNames', { A: nameA, B: nameB });
-      alert("Nomi aggiornati con successo!");
+      showToast("Nomi squadre aggiornati!");
     }
 
     function updateTeamNamesUI(names) {
@@ -709,6 +749,10 @@
       });
 
       updatePlayerProfileDisplay();
+      if (isPhase2Active) {
+        renderCategories(selectedCategories, currentTurnTeam);
+        updatePlayerPerksDisplay();
+      }
     }
 
     function updatePlayerProfileDisplay() {
@@ -794,11 +838,39 @@
       });
     }
 
+    function scheduleSnippetStop() {
+      if (!currentActiveSong) return;
+      clearTimeout(snippetTimeout);
+      const durationMs = (currentActiveSong.duration || 10) * 1000;
+      snippetTimeout = setTimeout(() => {
+        pauseYouTubeAudio();
+        if (isPhase2Active) {
+          socket.emit('triggerTimerStart', { duration: 5 });
+        }
+      }, durationMs);
+    }
+
     function onYouTubeIframeAPIReady() {
       ytPlayer = new YT.Player('yt-player', {
-        height: '0', width: '0', videoId: '',
+        height: '0',
+        width: '0',
+        videoId: '',
         playerVars: { 'playsinline': 1, 'controls': 0 },
-        events: { 'onReady': () => { isYtReady = true; } }
+        events: {
+          'onReady': () => { isYtReady = true; },
+          'onStateChange': (event) => {
+            if (event.data === YT.PlayerState.PLAYING && pendingSnippetPlay) {
+              pendingSnippetPlay = false;
+              const btn = document.getElementById('btnPlayAudio');
+              if (btn) btn.textContent = "⏸️ Pausa";
+              scheduleSnippetStop();
+            } else if (event.data === YT.PlayerState.ENDED || event.data === YT.PlayerState.PAUSED) {
+              clearTimeout(snippetTimeout);
+              const btn = document.getElementById('btnPlayAudio');
+              if (btn) btn.textContent = "▶️ Riproduci Snippet";
+            }
+          }
+        }
       });
     }
 
@@ -831,54 +903,54 @@
       socket.emit('playNextRandomSong');
     }
 
+    function getEffectiveStartTime(song) {
+      if (!song) return 0;
+      if (currentCategory && customStartTimes[currentCategory.id] !== undefined) {
+        return customStartTimes[currentCategory.id];
+      }
+      return song.startTime || 0;
+    }
+
     function toggleAudio() {
       if (!currentActiveSong || !isYtReady) return;
-      const btn = document.getElementById('btnPlayAudio');
 
       if (ytPlayer.getPlayerState() === YT.PlayerState.PLAYING) {
         pauseYouTubeAudio();
         stopTimerManual();
       } else {
         stopTimerManual();
-
-        let startTime = currentActiveSong.startTime || 0;
-        if (currentCategory && customStartTimes[currentCategory.id] !== undefined) {
-          startTime = customStartTimes[currentCategory.id];
-        }
-
-        const durationMs = (currentActiveSong.duration || 10) * 1000;
-
+        clearTimeout(snippetTimeout);
+        const startTime = getEffectiveStartTime(currentActiveSong);
+        pendingSnippetPlay = true;
         ytPlayer.seekTo(startTime, true);
         ytPlayer.playVideo();
-        if (btn) btn.textContent = "⏸️ Pausa";
-
-        clearTimeout(snippetTimeout);
-        snippetTimeout = setTimeout(() => {
-          pauseYouTubeAudio();
-          if (isPhase2Active) {
-            socket.emit('triggerTimerStart', { duration: 5 });
-          }
-        }, durationMs);
       }
     }
 
     function playCategorySong(index) {
       if (!currentCategory || !currentCategory.songs[index]) return;
+      pauseYouTubeAudio();
+      stopTimerManual();
+
       currentActiveSong = currentCategory.songs[index];
-      
       socket.emit('categorySongPlaying', { songIndex: index, song: currentActiveSong });
 
       if (isYtReady && currentActiveSong.youtubeId) {
-        ytPlayer.cueVideoById(currentActiveSong.youtubeId);
-        setTimeout(() => { toggleAudio(); }, 300);
+        const startTime = getEffectiveStartTime(currentActiveSong);
+        pendingSnippetPlay = true;
+        ytPlayer.loadVideoById({
+          videoId: currentActiveSong.youtubeId,
+          startSeconds: startTime
+        });
       }
     }
 
     function pauseYouTubeAudio() {
+      pendingSnippetPlay = false;
+      clearTimeout(snippetTimeout);
       if (isYtReady && ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
         ytPlayer.pauseVideo();
       }
-      clearTimeout(snippetTimeout);
       const btn = document.getElementById('btnPlayAudio');
       if (btn) btn.textContent = "▶️ Riproduci Snippet";
     }
@@ -907,7 +979,7 @@
       socket.emit('startPhase2');
     }
 
-    function renderCategories(disabledIds = [], turnTeamKey = 'A') {
+    function renderCategories(disabledIds = selectedCategories, turnTeamKey = currentTurnTeam) {
       const grid = document.getElementById('categoriesGrid');
       if (!grid) return;
 
@@ -960,6 +1032,7 @@
     }
 
     function updatePerksDisplay(perksState) {
+      if (!perksState) return;
       ['A', 'B'].forEach(team => {
         ['bonus', 'malus'].forEach(type => {
           perksState[team][type].forEach((isUsed, index) => {
@@ -1003,7 +1076,7 @@
 
       socket.emit('updateCategoryStartTime', { categoryId, newStartTime });
       const cat = categoriesData.find(c => c.id === categoryId);
-      alert(`⏱️ Start a ${newStartTime}s impostato per "${cat.name}"!`);
+      showToast(`⏱️ Start a ${newStartTime}s impostato per "${cat ? cat.name : ''}"`);
       input.value = '';
     }
 
@@ -1091,6 +1164,7 @@
       myName = nameInput;
       myTeamKey = teamCode;
       myTeam = teamNames[teamCode];
+      hasBuzzed = false;
 
       localStorage.setItem('alebanda_playerName', myName);
       localStorage.setItem('alebanda_playerTeamKey', myTeamKey);
@@ -1106,11 +1180,21 @@
       localStorage.removeItem('alebanda_playerTeamKey');
       myName = '';
       myTeamKey = 'A';
+      myTeam = '';
+      hasBuzzed = false;
+
+      const buzzerBtn = document.getElementById('buzzerBtn');
+      if (buzzerBtn) {
+        buzzerBtn.className = 'buzzer-btn';
+        buzzerBtn.textContent = 'BUZZ!';
+      }
+
+      socket.emit('leavePlayer');
       showScreen('homeScreen');
     }
 
     function pressBuzzer() {
-      if (hasBuzzed || isPhase2Active) return;
+      if (hasBuzzed || isPhase2Active || !currentActiveSong) return;
       
       const currentName = myName || localStorage.getItem('alebanda_playerName') || 'Giocatore';
       const currentKey = myTeamKey || localStorage.getItem('alebanda_playerTeamKey') || 'A';
@@ -1154,12 +1238,18 @@
     socket.on('initGameState', (data) => {
       if (data.teamNames) updateTeamNamesUI(data.teamNames);
       if (data.scores) updateScoreboard(data.scores);
-      renderQueue(data.buzzerQueue);
+      renderQueue(data.buzzerQueue || []);
       latestPerksState = data.perksState;
       if (data.customStartTimes) customStartTimes = data.customStartTimes;
+      if (data.selectedCategories) selectedCategories = data.selectedCategories;
+      if (data.currentTurnTeam) currentTurnTeam = data.currentTurnTeam;
 
-      if (data.selectedCategories && data.selectedCategories.length > 0) {
-        isPhase2Active = true;
+      isPhase2Active = Boolean(data.isPhase2Active || (selectedCategories && selectedCategories.length > 0));
+
+      if (isPhase2Active) {
+        renderCategories(selectedCategories, currentTurnTeam);
+        updatePerksDisplay(latestPerksState);
+
         const buzzerBtn = document.getElementById('buzzerBtn');
         if (buzzerBtn) buzzerBtn.style.display = 'none';
 
@@ -1174,6 +1264,8 @@
 
       if (data.currentActiveCategoryData) {
         currentCategory = data.currentActiveCategoryData;
+        const mobileCatEl = document.getElementById('mobileActiveCategory');
+        if (mobileCatEl) mobileCatEl.textContent = `${currentCategory.icon} ${currentCategory.name}`;
         renderAssistantCategorySongs(currentCategory.songs);
       }
 
@@ -1184,6 +1276,29 @@
         if (isYtReady) ytPlayer.cueVideoById(currentActiveSong.youtubeId);
         updateAssistantSongDisplay(currentActiveSong.title, currentActiveSong.artist, currentActiveSong.duration, currentActiveSong.startTime);
       }
+    });
+
+    socket.on('top30Reset', (data) => {
+      isPhase2Active = false;
+      hasBuzzed = false;
+      selectedCategories = [];
+      currentTurnTeam = 'A';
+      currentCategory = null;
+      currentActiveSong = null;
+
+      document.getElementById('songCounter').textContent = `Top 30: Pronte ${data.totalSongs} canzoni`;
+      document.getElementById('songSolution').textContent = "❓ ??? - ???";
+      document.getElementById('btnPlayAudio').disabled = true;
+
+      const buzzerBtn = document.getElementById('buzzerBtn');
+      if (buzzerBtn) {
+        buzzerBtn.className = 'buzzer-btn';
+        buzzerBtn.textContent = 'BUZZ!';
+        buzzerBtn.style.display = 'flex';
+      }
+
+      const p2Panel = document.getElementById('playerPhase2Panel');
+      if (p2Panel) p2Panel.style.display = 'none';
     });
 
     socket.on('teamNamesUpdated', (names) => {
@@ -1222,7 +1337,10 @@
 
     socket.on('phase2Started', (data) => {
       isPhase2Active = true;
-      renderCategories([], data.currentTurnTeam);
+      selectedCategories = data.selectedCategories || [];
+      currentTurnTeam = data.currentTurnTeam || 'A';
+
+      renderCategories(selectedCategories, currentTurnTeam);
       latestPerksState = data.perksState;
       updatePerksDisplay(data.perksState);
       updatePlayerPerksDisplay();
@@ -1247,6 +1365,8 @@
 
     socket.on('categoryActivatedForAll', (data) => {
       currentCategory = data.category;
+      if (data.selectedCategories) selectedCategories = data.selectedCategories;
+      if (data.currentTurnTeam) currentTurnTeam = data.currentTurnTeam;
 
       const mobileCatEl = document.getElementById('mobileActiveCategory');
       if (mobileCatEl) mobileCatEl.textContent = `${currentCategory.icon} ${currentCategory.name}`;
@@ -1293,7 +1413,11 @@
     });
 
     socket.on('returnToCategoryGrid', (data) => {
-      renderCategories(data.selectedCategories, data.currentTurnTeam);
+      selectedCategories = data.selectedCategories || selectedCategories;
+      currentTurnTeam = data.currentTurnTeam || currentTurnTeam;
+      currentCategory = null;
+
+      renderCategories(selectedCategories, currentTurnTeam);
       const mobileCatEl = document.getElementById('mobileActiveCategory');
       if (mobileCatEl) mobileCatEl.textContent = "In attesa di selezione...";
       
@@ -1328,7 +1452,7 @@
 
     socket.on('categoryStartTimeUpdated', (data) => {
       customStartTimes[data.categoryId] = data.newStartTime;
-      renderCategories(selectedCategories);
+      renderCategories(selectedCategories, currentTurnTeam);
     });
 
     socket.on('buzzerQueueUpdated', (queue) => {
@@ -1353,9 +1477,16 @@
             status.style.color = 'var(--text-muted)';
           }
         } else {
-          const myIndex = queue.findIndex(item => item.socketId === socket.id);
+          const myIndex = queue.findIndex(
+            item =>
+              item.socketId === socket.id ||
+              (myName &&
+                item.name.toLowerCase() === myName.toLowerCase() &&
+                item.teamKey === myTeamKey)
+          );
 
           if (myIndex === 0) {
+            hasBuzzed = true;
             if (buzzerBtn) {
               buzzerBtn.className = 'buzzer-btn disabled first-buzz';
               buzzerBtn.textContent = '🏆 PRIMO!';
@@ -1365,6 +1496,7 @@
               status.style.color = 'var(--success)';
             }
           } else if (myIndex > 0) {
+            hasBuzzed = true;
             if (buzzerBtn) {
               buzzerBtn.className = 'buzzer-btn disabled late-buzz';
               buzzerBtn.textContent = `#${myIndex + 1}`;
@@ -1395,16 +1527,19 @@
     socket.on('gameResetCompleted', (data) => {
       isPhase2Active = false;
       hasBuzzed = false;
+      selectedCategories = [];
+      currentTurnTeam = 'A';
       currentActiveSong = null;
       currentCategory = null;
       customStartTimes = {};
-      stopTimerManual();
+      stopAnswerTimerLocal();
       pauseYouTubeAudio();
 
       localStorage.removeItem('alebanda_playerName');
       localStorage.removeItem('alebanda_playerTeamKey');
       myName = '';
       myTeamKey = 'A';
+      myTeam = '';
 
       if (data.teamNames) updateTeamNamesUI(data.teamNames);
       updateScoreboard(data.scores);
@@ -1426,7 +1561,7 @@
       updateAssistantSongDisplay("Nessun brano attivo", "-");
 
       showScreen('homeScreen');
-      alert("La partita è stata azzerata!");
+      showToast("La partita è stata azzerata!");
     });
   </script>
 </body>
