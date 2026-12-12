@@ -199,9 +199,16 @@ io.on("connection", (socket) => {
     }
   });
 
-  socket.on("startPhase2", () => {
+  socket.on("startPhase2", (data) => {
     isPhase2Active = true;
-    leadingTeam = scores.B > scores.A ? "B" : "A";
+    currentSong = null;
+    buzzerQueue = [];
+
+    if (data && (data.startingTeam === "A" || data.startingTeam === "B")) {
+      leadingTeam = data.startingTeam;
+    } else {
+      leadingTeam = scores.B > scores.A ? "B" : "A";
+    }
     const otherTeam = leadingTeam === "A" ? "B" : "A";
 
     turnPattern = [
@@ -220,6 +227,7 @@ io.on("connection", (socket) => {
     turnIndex = 0;
     currentActiveCategoryData = null;
 
+    io.emit("buzzerQueueUpdated", buzzerQueue);
     io.emit("phase2Started", {
       turnPattern,
       currentTurnTeam: turnPattern[turnIndex],
