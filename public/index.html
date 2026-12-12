@@ -94,7 +94,7 @@
     .btn-perk.malus { background: #ef4444; }
     .btn-perk.used { opacity: 0.3; text-decoration: line-through; filter: grayscale(0.8); }
 
-    .minutaggio-box, .manual-timer-box {
+    .minutaggio-box, .manual-timer-box, .phase-switch-box {
       background: #0f172a; border: 1px solid #334155; padding: 1rem;
       border-radius: 12px; margin-top: 1rem; text-align: center;
     }
@@ -211,9 +211,9 @@
     </div>
     
     <div class="role-selection">
-      <div class="role-card" onclick="startHostView()">
+      <div class="role-card" onclick="openHostPhaseSelector()">
         <h3>📺 Schermo / Host</h3>
-        <p>Dashboard per maxischermo e audio.</p>
+        <p>Scegli la fase da giocare e gestisci la partita.</p>
       </div>
       <div class="role-card" onclick="startAssistantView()">
         <h3>🎙️ Assistente / Regia</h3>
@@ -235,11 +235,50 @@
     </div>
   </div>
 
+  <!-- 1B. SELEZIONE FASE PER HOST -->
+  <div id="hostPhaseSelectScreen" class="screen">
+    <div class="mobile-container" style="max-width: 680px;">
+      <h1 class="brand-title" style="font-size: 2.4rem;">Modalità Host</h1>
+      <p class="brand-subtitle">Scegli da quale fase iniziare la partita</p>
+
+      <div class="role-selection" style="margin-bottom: 1.5rem;">
+        <div class="role-card" style="width: 290px;" onclick="startHostPhase1()">
+          <div style="font-size: 2.2rem; margin-bottom: 0.5rem;">🔔</div>
+          <h3 style="color: var(--accent); margin-bottom: 0.4rem;">Fase 1: TOP 30</h3>
+          <p style="color: var(--text-muted); font-size: 0.9rem;">Sfida a prenotazione col buzzer su smartphone.</p>
+        </div>
+
+        <div class="role-card" style="width: 290px;" onclick="startHostPhase2Direct()">
+          <div style="font-size: 2.2rem; margin-bottom: 0.5rem;">🎯</div>
+          <h3 style="color: var(--accent); margin-bottom: 0.4rem;">Fase 2: Categorie</h3>
+          <p style="color: var(--text-muted); font-size: 0.9rem;">Griglia di 10 categorie con Bonus e Malus.</p>
+        </div>
+      </div>
+
+      <div style="background: var(--card-bg); padding: 1rem; border-radius: 12px; border: 1px solid #334155; margin-bottom: 1.2rem;">
+        <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.6rem;">
+          Se avvii direttamente dalla <strong>Fase 2</strong>, quale squadra sceglie per prima?
+        </div>
+        <div style="display: flex; gap: 8px; justify-content: center;">
+          <button id="btnFirstTurnA" class="btn-score team-name-display-A" style="flex: 1; background: var(--team-a); padding: 0.6rem;" onclick="selectDirectPhase2Starter('A')">SQUADRA ROSSA</button>
+          <button id="btnFirstTurnB" class="btn-score team-name-display-B" style="flex: 1; background: #334155; padding: 0.6rem;" onclick="selectDirectPhase2Starter('B')">SQUADRA BLU</button>
+        </div>
+      </div>
+
+      <button class="btn-score" onclick="showScreen('homeScreen')" style="padding: 0.6rem 1.2rem;">⬅️ Torna alla Home</button>
+    </div>
+  </div>
+
   <!-- 2. SCHERMO HOST - FASE 1: TOP 30 -->
   <div id="hostScreen" class="screen">
     <div class="main-dashboard">
       <div class="game-box">
-        <h2 style="margin-bottom: 1rem; color: var(--accent);">Fase 1: TOP 30</h2>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+          <h2 style="color: var(--accent);">Fase 1: TOP 30</h2>
+          <button class="btn-score" style="background: var(--accent); color: black; font-size: 0.85rem;" onclick="goToPhase2()">
+            ⏭️ Passa a Fase 2
+          </button>
+        </div>
         <div class="scoreboard">
           <div class="team-score team-a">
             <div class="team-name-display-A">SQUADRA ROSSA</div>
@@ -292,6 +331,14 @@
       <div class="game-box">
         <h3>Pannello Controlli Host</h3>
 
+        <div class="phase-switch-box">
+          <h4 style="color: var(--accent); margin-bottom: 0.5rem;">🔀 Cambio Fase</h4>
+          <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.6rem;">Passa in qualsiasi momento alla griglia categorie:</p>
+          <button class="btn-score" style="background: var(--accent); color: black; width: 100%; padding: 0.6rem;" onclick="goToPhase2()">
+            🎯 Vai alla Fase 2 (Categorie)
+          </button>
+        </div>
+
         <div class="manual-timer-box">
           <h4 style="color: var(--accent); margin-bottom: 0.5rem;">⏱️ Timer Manuale Host</h4>
           <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.6rem;">Imposta un conto alla rovescia a schermo:</p>
@@ -314,7 +361,12 @@
   <div id="categoriesScreen" class="screen">
     <div class="main-dashboard">
       <div class="game-box">
-        <h2 style="color: var(--accent); margin-bottom: 0.3rem;">FASE 2: CATEGORIE</h2>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+          <h2 style="color: var(--accent);">FASE 2: CATEGORIE</h2>
+          <button class="btn-score" style="font-size: 0.85rem;" onclick="switchBackToPhase1()">
+            🔔 Vai a Fase 1
+          </button>
+        </div>
         
         <div id="turnBanner" style="background: #0f172a; padding: 0.8rem; border-radius: 10px; border: 2px solid var(--accent); text-align: center; margin-bottom: 1.2rem; font-weight: bold; font-size: 1.1rem;">
           Tocca alla <span id="currentTurnTeamName" style="text-transform: uppercase;">...</span> scegliere la categoria!
@@ -631,6 +683,8 @@
     let myName = '';
     let hasBuzzed = false;
     let isPhase2Active = false;
+    let isHostUser = false;
+    let directPhase2Starter = 'A';
     let selectedCategories = [];
     let currentTurnTeam = 'A';
 
@@ -739,13 +793,19 @@
     function updateTeamNamesUI(names) {
       teamNames = names;
       document.querySelectorAll('.team-name-display-A').forEach(el => {
-        if (el.tagName === 'BUTTON') el.textContent = `Entra nei ${names.A}`;
-        else el.textContent = names.A;
+        if (el.tagName === 'BUTTON' && el.classList.contains('team-select-btn')) {
+          el.textContent = `Entra nei ${names.A}`;
+        } else {
+          el.textContent = names.A;
+        }
       });
 
       document.querySelectorAll('.team-name-display-B').forEach(el => {
-        if (el.tagName === 'BUTTON') el.textContent = `Entra nei ${names.B}`;
-        else el.textContent = names.B;
+        if (el.tagName === 'BUTTON' && el.classList.contains('team-select-btn')) {
+          el.textContent = `Entra nei ${names.B}`;
+        } else {
+          el.textContent = names.B;
+        }
       });
 
       updatePlayerProfileDisplay();
@@ -879,12 +939,39 @@
       document.getElementById(id).classList.add('active');
     }
 
-    function startHostView() {
+    function openHostPhaseSelector() {
+      isHostUser = true;
+      selectDirectPhase2Starter(directPhase2Starter);
+      showScreen('hostPhaseSelectScreen');
+    }
+
+    function selectDirectPhase2Starter(teamKey) {
+      directPhase2Starter = teamKey;
+      const btnA = document.getElementById('btnFirstTurnA');
+      const btnB = document.getElementById('btnFirstTurnB');
+      if (btnA) btnA.style.background = teamKey === 'A' ? 'var(--team-a)' : '#334155';
+      if (btnB) btnB.style.background = teamKey === 'B' ? 'var(--team-b)' : '#334155';
+    }
+
+    function startHostPhase1() {
+      isHostUser = true;
       showScreen('hostScreen');
       fetch('/songs.json')
         .then(res => res.json())
         .then(songs => socket.emit('loadTop30Songs', songs))
         .catch(err => console.error("Errore songs.json:", err));
+    }
+
+    function startHostPhase2Direct() {
+      isHostUser = true;
+      showScreen('categoriesScreen');
+      socket.emit('startPhase2', { startingTeam: directPhase2Starter });
+    }
+
+    function switchBackToPhase1() {
+      if (confirm("Vuoi passare alla Fase 1 (TOP 30)? I punteggi attuali verranno mantenuti.")) {
+        startHostPhase1();
+      }
     }
 
     function startAssistantView() {
@@ -976,6 +1063,8 @@
     }
 
     function goToPhase2() {
+      pauseYouTubeAudio();
+      stopTimerManual();
       socket.emit('startPhase2');
     }
 
@@ -1290,6 +1379,11 @@
       document.getElementById('songSolution').textContent = "❓ ??? - ???";
       document.getElementById('btnPlayAudio').disabled = true;
 
+      const phaseStatus = document.getElementById('assistantPhaseStatus');
+      if (phaseStatus) phaseStatus.textContent = "Fase 1: TOP 30";
+      renderAssistantCategorySongs([]);
+      updateAssistantSongDisplay("Nessun brano attivo", "-");
+
       const buzzerBtn = document.getElementById('buzzerBtn');
       if (buzzerBtn) {
         buzzerBtn.className = 'buzzer-btn';
@@ -1299,6 +1393,10 @@
 
       const p2Panel = document.getElementById('playerPhase2Panel');
       if (p2Panel) p2Panel.style.display = 'none';
+
+      if (isHostUser) {
+        showScreen('hostScreen');
+      }
     });
 
     socket.on('teamNamesUpdated', (names) => {
@@ -1337,6 +1435,7 @@
 
     socket.on('phase2Started', (data) => {
       isPhase2Active = true;
+      currentActiveSong = null;
       selectedCategories = data.selectedCategories || [];
       currentTurnTeam = data.currentTurnTeam || 'A';
 
@@ -1347,6 +1446,8 @@
 
       const phaseStatus = document.getElementById('assistantPhaseStatus');
       if (phaseStatus) phaseStatus.textContent = "Fase 2: Selezione Categorie";
+      renderAssistantCategorySongs([]);
+      updateAssistantSongDisplay("Nessun brano attivo", "-");
 
       const buzzerBtn = document.getElementById('buzzerBtn');
       if (buzzerBtn) buzzerBtn.style.display = 'none';
@@ -1357,8 +1458,7 @@
       const p2Panel = document.getElementById('playerPhase2Panel');
       if (p2Panel) p2Panel.style.display = 'block';
 
-      const hostScreen = document.getElementById('hostScreen');
-      if (hostScreen && hostScreen.classList.contains('active')) {
+      if (isHostUser) {
         showScreen('categoriesScreen');
       }
     });
@@ -1393,9 +1493,7 @@
           </div>
         `).join('');
 
-        const hostScreen = document.getElementById('hostScreen');
-        const catScreen = document.getElementById('categoriesScreen');
-        if ((hostScreen && hostScreen.classList.contains('active')) || (catScreen && catScreen.classList.contains('active'))) {
+        if (isHostUser) {
           showScreen('activeCategoryScreen');
         }
       }
@@ -1427,8 +1525,7 @@
       const phaseStatus = document.getElementById('assistantPhaseStatus');
       if (phaseStatus) phaseStatus.textContent = "Fase 2: Selezione Categorie";
 
-      const activeCatScreen = document.getElementById('activeCategoryScreen');
-      if (activeCatScreen && activeCatScreen.classList.contains('active')) {
+      if (isHostUser) {
         showScreen('categoriesScreen');
       }
     });
@@ -1526,6 +1623,7 @@
 
     socket.on('gameResetCompleted', (data) => {
       isPhase2Active = false;
+      isHostUser = false;
       hasBuzzed = false;
       selectedCategories = [];
       currentTurnTeam = 'A';
