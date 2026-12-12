@@ -262,6 +262,50 @@ io.on("connection", (socket) => {
     });
   });
 
+  // Cambio manuale libero del turno da parte dell'Host in qualsiasi momento
+  socket.on("manualSwitchTurn", (data) => {
+    if (!Array.isArray(turnPattern) || turnPattern.length === 0) {
+      const first = leadingTeam || "A";
+      const second = first === "A" ? "B" : "A";
+      turnPattern = [
+        first,
+        second,
+        second,
+        first,
+        first,
+        second,
+        second,
+        first,
+        first,
+        second,
+      ];
+      turnIndex = 0;
+    }
+    if (turnIndex < 0) turnIndex = 0;
+
+    const currentTurn = turnPattern[turnIndex] || "A";
+    const targetTeam =
+      data && (data.targetTeam === "A" || data.targetTeam === "B")
+        ? data.targetTeam
+        : currentTurn === "A"
+        ? "B"
+        : "A";
+
+    if (turnIndex >= turnPattern.length) {
+      turnPattern.push(targetTeam);
+    } else {
+      turnPattern[turnIndex] = targetTeam;
+    }
+
+    io.emit("turnManuallySwitched", {
+      previousTurnTeam: currentTurn,
+      newTurnTeam: targetTeam,
+      newTurnTeamName: teamNames[targetTeam] || targetTeam,
+      turnIndex,
+      turnPattern,
+    });
+  });
+
   socket.on("categorySelectedWithShuffledSongs", (categoryData) => {
     const wasAlreadySelected = selectedCategories.includes(categoryData.id);
     if (!wasAlreadySelected) {
