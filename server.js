@@ -29,6 +29,7 @@ let playedSongIds = [];
 let currentSong = null;
 let isPhase2Active = false;
 let selectedCategories = [];
+let completedRoundsCount = 0;
 let turnIndex = 0;
 let turnPattern = [];
 let leadingTeam = "A";
@@ -58,6 +59,7 @@ io.on("connection", (socket) => {
     currentSong,
     isPhase2Active,
     selectedCategories,
+    completedRoundsCount,
     turnPattern,
     turnIndex,
     currentTurnTeam: turnPattern[turnIndex] || "A",
@@ -153,6 +155,7 @@ io.on("connection", (socket) => {
     buzzerQueue = [];
     isPhase2Active = false;
     selectedCategories = [];
+    completedRoundsCount = 0;
     turnIndex = 0;
     turnPattern = [];
     currentActiveCategoryData = null;
@@ -201,6 +204,7 @@ io.on("connection", (socket) => {
     isPhase2Active = true;
     currentSong = null;
     buzzerQueue = [];
+    completedRoundsCount = 0;
 
     if (data && (data.startingTeam === "A" || data.startingTeam === "B")) {
       leadingTeam = data.startingTeam;
@@ -231,19 +235,25 @@ io.on("connection", (socket) => {
       currentTurnTeam: turnPattern[turnIndex],
       turnIndex,
       selectedCategories,
+      completedRoundsCount,
       perksState,
     });
   });
 
   socket.on("categorySelectedWithShuffledSongs", (categoryData) => {
-    if (!selectedCategories.includes(categoryData.id)) {
+    const wasAlreadySelected = selectedCategories.includes(categoryData.id);
+    if (!wasAlreadySelected) {
       selectedCategories.push(categoryData.id);
     }
-    currentActiveCategoryData = categoryData;
+    currentActiveCategoryData = {
+      ...categoryData,
+      reselected: wasAlreadySelected,
+    };
 
     io.emit("categoryActivatedForAll", {
       category: currentActiveCategoryData,
       selectedCategories,
+      wasAlreadySelected,
       currentTurnTeam: turnPattern[turnIndex] || "A",
     });
   });
@@ -254,10 +264,11 @@ io.on("connection", (socket) => {
 
   socket.on("finishCategoryRound", () => {
     turnIndex++;
+    completedRoundsCount++;
     const nextTeam = turnPattern[turnIndex] || null;
     currentActiveCategoryData = null;
 
-    if (selectedCategories.length >= 10 || !nextTeam) {
+    if (!nextTeam) {
       let winnerText = "";
       let winnerKey = null;
 
@@ -281,6 +292,7 @@ io.on("connection", (socket) => {
     } else {
       io.emit("returnToCategoryGrid", {
         turnIndex,
+        completedRoundsCount,
         currentTurnTeam: nextTeam,
         selectedCategories,
       });
@@ -368,6 +380,7 @@ io.on("connection", (socket) => {
     currentSong = null;
     isPhase2Active = false;
     selectedCategories = [];
+    completedRoundsCount = 0;
     currentActiveCategoryData = null;
     turnIndex = 0;
     turnPattern = [];
