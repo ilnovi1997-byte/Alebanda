@@ -79,12 +79,21 @@
     .category-card {
       background: var(--card-bg); border: 2px solid #334155; border-radius: 14px;
       padding: 1.2rem 0.8rem; text-align: center; cursor: pointer; transition: all 0.2s ease;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.4rem;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35rem;
     }
-    .category-card:hover:not(.disabled) { border-color: var(--accent); transform: translateY(-4px); background: #283548; }
-    .category-card.disabled { opacity: 0.3; filter: grayscale(1); cursor: not-allowed; border-color: #1e293b; }
+    .category-card:hover { border-color: var(--accent); transform: translateY(-4px); background: #283548; }
+    .category-card.already-played {
+      border-style: dashed;
+      border-color: #64748b;
+      background: rgba(15, 23, 42, 0.7);
+    }
+    .category-card.already-played:hover {
+      border-color: var(--accent);
+      background: #283548;
+    }
     .category-icon { font-size: 2.2rem; }
     .category-name { font-size: 1rem; font-weight: bold; color: #fff; }
+    .category-reselect-tag { font-size: 0.72rem; color: var(--accent); font-weight: 700; }
 
     .perk-box { background: #0f172a; padding: 0.8rem; border-radius: 10px; border: 1px solid #334155; text-align: center; }
     .perk-title { font-size: 0.85rem; font-weight: bold; margin-bottom: 0.5rem; text-transform: uppercase; }
@@ -378,8 +387,11 @@
   <div id="categoriesScreen" class="screen">
     <div class="main-dashboard">
       <div class="game-box">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-          <h2 style="color: var(--accent);">FASE 2: CATEGORIE</h2>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.5rem;">
+          <div>
+            <h2 style="color: var(--accent);">FASE 2: CATEGORIE</h2>
+            <small style="color: var(--text-muted);">Puoi cliccare anche categorie già scelte per riselezionarle.</small>
+          </div>
           <button class="btn-score" style="font-size: 0.85rem;" onclick="switchBackToPhase1()">
             🔔 Vai a Fase 1
           </button>
@@ -1225,31 +1237,38 @@
       socket.emit('startPhase2');
     }
 
-    function renderCategories(disabledIds = selectedCategories, turnTeamKey = currentTurnTeam) {
+    function renderCategories(playedIds = selectedCategories, turnTeamKey = currentTurnTeam) {
       const grid = document.getElementById('categoriesGrid');
       if (!grid) return;
 
       updateTurnBannersUI(turnTeamKey);
 
       grid.innerHTML = categoriesData.map(cat => {
-        const isDisabled = disabledIds.includes(cat.id);
+        const wasPlayed = playedIds.includes(cat.id);
         const hasCustomTime = customStartTimes[cat.id] !== undefined;
         const timeBadge = hasCustomTime ? `<small style="color: var(--accent); font-weight: bold;">⏱️ Start a ${customStartTimes[cat.id]}s</small>` : '';
+        const playedBadge = wasPlayed
+          ? `<span class="category-reselect-tag">↻ Già scelta · Riseleziona</span>`
+          : '';
 
         return `
-          <div class="category-card ${isDisabled ? 'disabled' : ''}" onclick="pickCategory(${cat.id}, ${isDisabled})">
+          <div class="category-card ${wasPlayed ? 'already-played' : ''}" onclick="pickCategory(${cat.id}, ${wasPlayed})">
             <div class="category-icon">${cat.icon}</div>
             <div class="category-name">${cat.name}</div>
             ${timeBadge}
+            ${playedBadge}
           </div>
         `;
       }).join('');
     }
 
-    function pickCategory(id, isDisabled) {
-      if (isDisabled) return;
+    function pickCategory(id, wasPlayed = false) {
       const rawCategory = categoriesData.find(c => c.id === id);
       if (!rawCategory) return;
+
+      if (wasPlayed && !confirm(`La categoria "${rawCategory.name}" è già stata scelta. Vuoi riselezionarla?`)) {
+        return;
+      }
 
       const randomizedCategory = {
         ...rawCategory,
@@ -1499,7 +1518,7 @@
       if (data.selectedCategories) selectedCategories = data.selectedCategories;
       if (data.currentTurnTeam) currentTurnTeam = data.currentTurnTeam;
 
-      isPhase2Active = Boolean(data.isPhase2Active || (selectedCategories && selectedCategories.length > 0));
+      isPhase2Active = Boolean(data.isPhase2Active);
 
       if (isPhase2Active) {
         renderCategories(selectedCategories, currentTurnTeam);
@@ -1653,7 +1672,8 @@
 
       const activeTitle = document.getElementById('activeCategoryTitle');
       if (activeTitle) {
-        activeTitle.textContent = `${currentCategory.icon} ${currentCategory.name}`;
+        const reselectSuffix = data.wasAlreadySelected ? ' (Riselezionata)' : '';
+        activeTitle.textContent = `${currentCategory.icon} ${currentCategory.name}${reselectSuffix}`;
         const listEl = document.getElementById('categorySongsList');
         listEl.innerHTML = currentCategory.songs.map((song, i) => `
           <div class="song-row">
@@ -1754,10 +1774,11 @@
     });
 
     socket.on('turnChangedByFurto', ({ fromTeamName, newTurnTeam, newTurnTeamName }) => {
+      if (!newTurnTeam) return;
       currentTurnTeam = newTurnTeam;
       renderCategories(selectedCategories, currentTurnTeam);
       updateTurnBannersUI(currentTurnTeam);
-      showToast(`🏴‍☠️ BONUS FURTO usato da ${fromTeamName}! Il turno passa a ${newTurnTeamName}!`);
+      showToast(`🏴‍☠️ BONUS FURTO usato da ${fromTeamName}! Il turno passa a ${newTurnTeamName || teamNames[newTurnTeam] || newTurnTeam}!`);
     });
 
     socket.on('categoryStartTimeUpdated', (data) => {
