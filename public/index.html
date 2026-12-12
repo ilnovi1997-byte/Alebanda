@@ -3,212 +3,499 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Alebanda - Il Gioco Musicale</title>
+  <title>Alebanda - Sfida Musicale</title>
   <script src="/socket.io/socket.io.js"></script>
   <script src="https://www.youtube.com/iframe_api"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
-      --bg: #0f172a;
-      --card-bg: #1e293b;
-      --accent: #f59e0b;
-      --accent-hover: #d97706;
-      --team-a: #ec4899;
-      --team-b: #3b82f6;
-      --text: #f8fafc;
-      --text-muted: #94a3b8;
-      --success: #10b981;
-      --error: #ef4444;
+      --bg: #0b0f17;
+      --card-bg: #121824;
+      --card-elevated: #182030;
+      --accent: #d4a853;
+      --accent-hover: #c0933d;
+      --team-a: #d96b88;
+      --team-b: #5b8def;
+      --text: #eef2f7;
+      --text-muted: #8b96a8;
+      --border: #253044;
+      --success: #2ea073;
+      --error: #cf5656;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body { background-color: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
 
-    .screen { display: none; padding: 1.5rem; flex: 1; width: 100%; }
-    .screen.active { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
 
-    .brand-title { font-size: 3.5rem; font-weight: 900; color: var(--accent); text-transform: uppercase; letter-spacing: 2px; text-shadow: 0 0 20px rgba(245, 158, 11, 0.4); margin-bottom: 0.5rem; text-align: center; }
-    .brand-subtitle { font-size: 1.2rem; color: var(--text-muted); margin-bottom: 1.5rem; text-align: center; }
-    
-    .role-selection { display: flex; gap: 1.2rem; flex-wrap: wrap; justify-content: center; max-width: 900px; }
-    .role-card { background: var(--card-bg); border: 2px solid #334155; padding: 1.5rem; border-radius: 16px; width: 240px; text-align: center; cursor: pointer; transition: all 0.2s ease; }
-    .role-card:hover { border-color: var(--accent); transform: translateY(-4px); }
+    .screen {
+      display: none;
+      padding: 2rem 1.5rem;
+      flex: 1;
+      width: 100%;
+    }
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-title {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--text);
+      text-transform: uppercase;
+      letter-spacing: 5px;
+      margin-bottom: 0.35rem;
+      text-align: center;
+    }
+    .brand-subtitle {
+      font-size: 0.98rem;
+      font-weight: 400;
+      color: var(--text-muted);
+      margin-bottom: 1.75rem;
+      text-align: center;
+      letter-spacing: 0.4px;
+    }
+
+    .role-selection {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: 920px;
+    }
+    .role-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      padding: 1.3rem 1.4rem;
+      border-radius: 10px;
+      width: 250px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+    .role-card:hover {
+      border-color: var(--accent);
+      background: var(--card-elevated);
+    }
+    .role-card h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.3rem;
+    }
+    .role-card p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
 
     .qr-container-box {
       background: var(--card-bg);
-      border: 1px solid #334155;
-      padding: 1.2rem;
-      border-radius: 16px;
+      border: 1px solid var(--border);
+      padding: 1.1rem 1.4rem;
+      border-radius: 10px;
       margin-bottom: 1.5rem;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 0.8rem;
+      gap: 0.65rem;
       text-align: center;
     }
     .qr-code-wrapper {
       background: #ffffff;
-      padding: 10px;
-      border-radius: 12px;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #d1d8e0;
     }
 
-    .main-dashboard { width: 100%; max-width: 1100px; display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+    .main-dashboard {
+      width: 100%;
+      max-width: 1140px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
     @media (min-width: 850px) {
-      .main-dashboard { grid-template-columns: 2fr 1fr; }
-    }
-    
-    .game-box { background: var(--card-bg); padding: 1.5rem; border-radius: 16px; border: 1px solid #334155; }
-    
-    .scoreboard { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
-    .team-score { flex: 1; padding: 1rem; border-radius: 12px; text-align: center; font-weight: bold; }
-    .team-a { background: rgba(236, 72, 153, 0.15); border: 2px solid var(--team-a); color: var(--team-a); }
-    .team-b { background: rgba(59, 130, 246, 0.15); border: 2px solid var(--team-b); color: var(--team-b); }
-    .score-num { font-size: 2.2rem; margin: 0.3rem 0; color: #fff; }
-    
-    .btn-score { background: #334155; color: #fff; border: none; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; font-size: 0.9rem; font-weight: bold; margin: 2px; transition: background 0.2s; }
-    .btn-score:hover:not(:disabled) { background: #475569; }
-    .btn-score:disabled { opacity: 0.4; cursor: not-allowed; }
-
-    .audio-panel { background: #0f172a; padding: 1.2rem; border-radius: 12px; text-align: center; margin-bottom: 1.2rem; border: 1px solid #334155; }
-
-    .buzzer-queue { margin-top: 1rem; }
-    .queue-item { display: flex; justify-content: space-between; align-items: center; padding: 0.8rem 1rem; background: #0f172a; border-radius: 8px; margin-bottom: 0.5rem; border-left: 5px solid var(--accent); }
-    .queue-item.first { border-left-color: var(--success); background: #064e3b; }
-
-    .category-card {
-      background: var(--card-bg); border: 2px solid #334155; border-radius: 14px;
-      padding: 1.2rem 0.8rem; text-align: center; cursor: pointer; transition: all 0.2s ease;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35rem;
-    }
-    .category-card:hover { border-color: var(--accent); transform: translateY(-4px); background: #283548; }
-    .category-card.already-played {
-      border-style: dashed;
-      border-color: #64748b;
-      background: rgba(15, 23, 42, 0.7);
-    }
-    .category-card.already-played:hover {
-      border-color: var(--accent);
-      background: #283548;
-    }
-    .category-icon { font-size: 2.2rem; }
-    .category-name { font-size: 1rem; font-weight: bold; color: #fff; }
-    .category-reselect-tag { font-size: 0.72rem; color: var(--accent); font-weight: 700; }
-
-    .perk-box { background: #0f172a; padding: 0.8rem; border-radius: 10px; border: 1px solid #334155; text-align: center; }
-    .perk-title { font-size: 0.85rem; font-weight: bold; margin-bottom: 0.5rem; text-transform: uppercase; }
-    .perk-buttons { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
-    .btn-perk { border: none; padding: 0.4rem 0.6rem; border-radius: 6px; font-weight: bold; font-size: 0.75rem; cursor: pointer; color: white; transition: all 0.2s; }
-    .btn-perk.bonus { background: #10b981; }
-    .btn-perk.malus { background: #ef4444; }
-    .btn-perk.used { opacity: 0.3; text-decoration: line-through; filter: grayscale(0.8); }
-
-    .minutaggio-box, .manual-timer-box, .phase-switch-box {
-      background: #0f172a; border: 1px solid #334155; padding: 1rem;
-      border-radius: 12px; margin-top: 1rem; text-align: center;
+      .main-dashboard {
+        grid-template-columns: 2fr 1fr;
+      }
     }
 
-    .song-row { background: #0f172a; padding: 0.8rem 1rem; border-radius: 10px; margin-bottom: 0.8rem; border: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; }
-    .song-row.active-track { border-color: var(--accent); box-shadow: 0 0 12px rgba(245, 158, 11, 0.25); }
-    
-    .mobile-container { width: 100%; max-width: 480px; text-align: center; }
-    .team-select-btn { width: 100%; padding: 1.2rem; border-radius: 12px; border: none; font-size: 1.2rem; font-weight: bold; color: white; margin-bottom: 1rem; cursor: pointer; }
-
-    .buzzer-btn {
-      width: 220px; height: 220px; border-radius: 50%; border: 8px solid #991b1b;
-      background: radial-gradient(circle, #ef4444 0%, #dc2626 100%);
-      color: white; font-size: 1.8rem; font-weight: 900;
-      box-shadow: 0 12px 0 #7f1d1d, 0 15px 25px rgba(0,0,0,0.5);
-      cursor: pointer; margin: 1.5rem auto; display: flex; align-items: center; justify-content: center;
-      user-select: none; -webkit-tap-highlight-color: transparent; transition: all 0.2s ease;
-      text-align: center; padding: 1rem;
-    }
-    .buzzer-btn:active:not(.disabled) { transform: translateY(8px); box-shadow: 0 4px 0 #7f1d1d; }
-    .buzzer-btn.disabled { opacity: 0.6; pointer-events: none; }
-    
-    .buzzer-btn.first-buzz {
-      border-color: #065f46;
-      background: radial-gradient(circle, #10b981 0%, #059669 100%);
-      box-shadow: 0 12px 0 #064e3b, 0 0 30px rgba(16, 185, 129, 0.6);
-      animation: pulseGreen 1s infinite alternate;
-    }
-    @keyframes pulseGreen {
-      0% { transform: scale(1); }
-      100% { transform: scale(1.05); }
+    .game-box {
+      background: var(--card-bg);
+      padding: 1.4rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
     }
 
-    .buzzer-btn.late-buzz {
-      border-color: #475569;
-      background: radial-gradient(circle, #334155 0%, #1e293b 100%);
-      box-shadow: 0 8px 0 #0f172a;
-      font-size: 1.3rem;
+    .scoreboard {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.9rem;
+      margin-bottom: 1.25rem;
     }
-
-    .timer-box {
-      background: #991b1b; padding: 0.8rem 1.5rem; border-radius: 12px;
-      border: 2px solid #ef4444; margin: 1rem 0; text-align: center;
-    }
-    .timer-num { font-size: 3.5rem; font-weight: 900; color: white; line-height: 1; }
-
-    .perk-badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: bold; margin: 2px; border: none; }
-    .perk-badge.bonus-active { background: #064e3b; color: #34d399; border: 1px solid #059669; }
-    .perk-badge.bonus-clickable { cursor: pointer; transition: transform 0.15s, background 0.15s; }
-    .perk-badge.bonus-clickable:hover { background: #047857; transform: scale(1.05); }
-    .perk-badge.bonus-used { background: #1e293b; color: #64748b; text-decoration: line-through; }
-    .perk-badge.malus-active { background: #7f1d1d; color: #fca5a5; border: 1px solid #dc2626; }
-    .perk-badge.malus-used { background: #1e293b; color: #64748b; text-decoration: line-through; }
-
-    .initials-banner {
-      background: rgba(16, 185, 129, 0.15);
-      border: 2px solid var(--success);
-      color: #6ee7b7;
-      padding: 0.8rem 1rem;
-      border-radius: 12px;
-      margin-bottom: 1rem;
-      text-align: center;
-      font-weight: bold;
-      font-size: 1.05rem;
-    }
-
-    .assistant-track-row {
-      padding: 0.6rem 0.8rem;
-      background: #0f172a;
+    .team-score {
+      flex: 1;
+      padding: 0.95rem 1rem;
       border-radius: 8px;
-      margin-bottom: 6px;
-      font-size: 0.9rem;
-      border: 1px solid #334155;
+      text-align: center;
+      font-weight: 600;
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+    }
+    .team-a {
+      border-top: 3px solid var(--team-a);
+      color: var(--team-a);
+    }
+    .team-b {
+      border-top: 3px solid var(--team-b);
+      color: var(--team-b);
+    }
+    .score-num {
+      font-size: 2rem;
+      font-weight: 700;
+      margin: 0.25rem 0 0.45rem;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-score {
+      background: #222c3e;
+      color: var(--text);
+      border: 1px solid #324059;
+      padding: 0.45rem 0.85rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin: 2px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-score:hover:not(:disabled) {
+      background: #2c3950;
+      border-color: #465878;
+    }
+    .btn-score:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .audio-panel {
+      background: var(--bg);
+      padding: 1.15rem;
+      border-radius: 8px;
+      text-align: center;
+      margin-bottom: 1.15rem;
+      border: 1px solid var(--border);
+    }
+
+    .buzzer-queue {
+      margin-top: 1rem;
+    }
+    .queue-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      transition: all 0.2s ease;
+      padding: 0.7rem 0.95rem;
+      background: var(--bg);
+      border-radius: 6px;
+      margin-bottom: 0.45rem;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      font-size: 0.9rem;
+    }
+    .queue-item.first {
+      border-left-color: var(--success);
+      background: rgba(46, 160, 115, 0.12);
+    }
+
+    .category-card {
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.05rem 0.75rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+    }
+    .category-card:hover {
+      border-color: var(--accent);
+      background: #1f293d;
+    }
+    .category-card.already-played {
+      border-style: dashed;
+      border-color: #3c4b66;
+      background: rgba(11, 15, 23, 0.65);
+    }
+    .category-card.already-played:hover {
+      border-color: var(--accent);
+      background: #1f293d;
+    }
+    .category-icon {
+      font-size: 1.8rem;
+    }
+    .category-name {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .category-reselect-tag {
+      font-size: 0.7rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .perk-box {
+      background: var(--bg);
+      padding: 0.8rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    .perk-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .perk-buttons {
+      display: flex;
+      gap: 5px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn-perk {
+      border: 1px solid transparent;
+      padding: 0.38rem 0.58rem;
+      border-radius: 5px;
+      font-weight: 600;
+      font-size: 0.72rem;
+      cursor: pointer;
+      color: #ffffff;
+      transition: opacity 0.15s ease;
+    }
+    .btn-perk.bonus {
+      background: #1f6f50;
+      border-color: #2ea073;
+    }
+    .btn-perk.malus {
+      background: #7c2d36;
+      border-color: #cf5656;
+    }
+    .btn-perk.used {
+      opacity: 0.32;
+      text-decoration: line-through;
+    }
+
+    .minutaggio-box, .manual-timer-box, .phase-switch-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 0.95rem;
+      border-radius: 8px;
+      margin-top: 0.9rem;
+      text-align: center;
+    }
+
+    .song-row {
+      background: var(--bg);
+      padding: 0.75rem 0.95rem;
+      border-radius: 8px;
+      margin-bottom: 0.65rem;
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .song-row.active-track {
+      border-color: var(--accent);
+      background: rgba(212, 168, 83, 0.08);
+    }
+
+    .mobile-container {
+      width: 100%;
+      max-width: 480px;
+      text-align: center;
+    }
+    .team-select-btn {
+      width: 100%;
+      padding: 1rem;
+      border-radius: 8px;
+      border: none;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: white;
+      margin-bottom: 0.85rem;
+      cursor: pointer;
+    }
+
+    .buzzer-btn {
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      border: 4px solid #7f2d35;
+      background: #9e2a35;
+      color: white;
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      box-shadow: 0 6px 0 #5b181f;
+      cursor: pointer;
+      margin: 1.4rem auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+      text-align: center;
+      padding: 1rem;
+    }
+    .buzzer-btn:active:not(.disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #5b181f;
+    }
+    .buzzer-btn.disabled {
+      opacity: 0.65;
+      pointer-events: none;
+    }
+
+    .buzzer-btn.first-buzz {
+      border-color: #2ea073;
+      background: #1f6f50;
+      box-shadow: 0 6px 0 #144935;
+    }
+
+    .buzzer-btn.late-buzz {
+      border-color: #3c4b66;
+      background: #1c2434;
+      box-shadow: 0 4px 0 #101520;
+      font-size: 1.25rem;
+    }
+
+    .timer-box {
+      background: #3b171d;
+      padding: 0.75rem 1.25rem;
+      border-radius: 8px;
+      border: 1px solid var(--error);
+      margin: 0.9rem 0;
+      text-align: center;
+    }
+    .timer-num {
+      font-size: 3rem;
+      font-weight: 700;
+      color: white;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .perk-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      margin: 2px;
+      border: none;
+    }
+    .perk-badge.bonus-active {
+      background: rgba(46, 160, 115, 0.16);
+      color: #6ee7b7;
+      border: 1px solid #2ea073;
+    }
+    .perk-badge.bonus-clickable {
+      cursor: pointer;
+    }
+    .perk-badge.bonus-clickable:hover {
+      background: rgba(46, 160, 115, 0.28);
+    }
+    .perk-badge.bonus-used {
+      background: var(--bg);
+      color: #5a6578;
+      text-decoration: line-through;
+    }
+    .perk-badge.malus-active {
+      background: rgba(207, 86, 86, 0.16);
+      color: #fca5a5;
+      border: 1px solid #cf5656;
+    }
+    .perk-badge.malus-used {
+      background: var(--bg);
+      color: #5a6578;
+      text-decoration: line-through;
+    }
+
+    .initials-banner {
+      background: rgba(46, 160, 115, 0.14);
+      border: 1px solid var(--success);
+      color: #86efac;
+      padding: 0.7rem 1rem;
+      border-radius: 8px;
+      margin-bottom: 0.9rem;
+      text-align: center;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .assistant-track-row {
+      padding: 0.55rem 0.75rem;
+      background: var(--bg);
+      border-radius: 6px;
+      margin-bottom: 6px;
+      font-size: 0.88rem;
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
     .assistant-track-row.playing {
       border-color: var(--accent);
-      background: rgba(245, 158, 11, 0.15);
-      box-shadow: 0 0 10px rgba(245, 158, 11, 0.3);
+      background: rgba(212, 168, 83, 0.1);
     }
 
     .winner-card {
-      background: var(--card-bg); border: 3px solid var(--accent); padding: 2.5rem 1.5rem;
-      border-radius: 20px; text-align: center; max-width: 600px; width: 100%;
-      box-shadow: 0 0 40px rgba(245, 158, 11, 0.3); animation: popIn 0.5s ease-out;
-    }
-    @keyframes popIn {
-      0% { transform: scale(0.8); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
+      background: var(--card-bg);
+      border: 1px solid var(--accent);
+      padding: 2.2rem 1.5rem;
+      border-radius: 12px;
+      text-align: center;
+      max-width: 600px;
+      width: 100%;
     }
 
     .toast-banner {
       position: fixed;
-      bottom: 20px;
+      bottom: 18px;
       left: 50%;
       transform: translateX(-50%);
-      background: var(--accent);
-      color: #0f172a;
-      font-weight: bold;
-      padding: 0.8rem 1.4rem;
-      border-radius: 10px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      background: var(--card-elevated);
+      color: var(--text);
+      border: 1px solid var(--accent);
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0.7rem 1.25rem;
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
       z-index: 9999;
       display: none;
       text-align: center;
@@ -226,72 +513,70 @@
   <!-- 1. HOMEPAGE -->
   <div id="homeScreen" class="screen active">
     <h1 class="brand-title">ALEBANDA</h1>
-    <p class="brand-subtitle">La sfida musicale a squadre</p>
+    <p class="brand-subtitle">Sfida musicale a squadre · Controllo di gara</p>
 
     <div class="qr-container-box">
-      <h3 style="color: var(--accent); font-size: 1.1rem;">📱 Inquadra per Giocare</h3>
+      <h3 style="color: var(--accent); font-size: 0.95rem; font-weight: 600;">Accesso Giocatori</h3>
       <div class="qr-code-wrapper">
         <div id="qrcode"></div>
       </div>
-      <small style="color: var(--text-muted); font-size: 0.85rem;">https://alebanda.onrender.com</small>
+      <small style="color: var(--text-muted); font-size: 0.82rem;">https://alebanda.onrender.com</small>
     </div>
     
     <div class="role-selection">
       <div class="role-card" onclick="openHostPhaseSelector()">
-        <h3>📺 Schermo / Host</h3>
-        <p>Scegli la fase da giocare e gestisci la partita.</p>
+        <h3>Schermo / Host</h3>
+        <p>Selezione fasi, riproduzione audio e punteggi.</p>
       </div>
       <div class="role-card" onclick="startAssistantView()">
-        <h3>🎙️ Assistente / Regia</h3>
-        <p>Soluzioni e durate in tempo reale dal telefono.</p>
+        <h3>Assistente / Regia</h3>
+        <p>Soluzioni, durate snippet e controllo rapido.</p>
       </div>
       <div class="role-card" onclick="showScreen('playerSetupScreen')">
-        <h3>📱 Giocatore</h3>
-        <p>Partecipa e prenota col buzzer dallo smartphone.</p>
+        <h3>Giocatore</h3>
+        <p>Prenotazione buzzer e stato bonus/malus.</p>
       </div>
     </div>
 
-    <div style="background: var(--card-bg); padding: 1.2rem; border-radius: 14px; border: 1px solid #334155; margin-top: 1.8rem; width: 100%; max-width: 540px; text-align: center;">
-      <h3 style="color: var(--accent); margin-bottom: 0.8rem; font-size: 1.1rem;">✏️ Personalizza Nomi Squadre</h3>
-      <div style="display: flex; gap: 10px; justify-content: center; margin-bottom: 0.8rem;">
-        <input type="text" id="inputTeamNameA" placeholder="Squadra Rossa" style="flex: 1; padding: 0.6rem; border-radius: 8px; border: 1px solid var(--team-a); background: #0f172a; color: white; text-align: center; font-weight: bold;">
-        <input type="text" id="inputTeamNameB" placeholder="Squadra Blu" style="flex: 1; padding: 0.6rem; border-radius: 8px; border: 1px solid var(--team-b); background: #0f172a; color: white; text-align: center; font-weight: bold;">
+    <div style="background: var(--card-bg); padding: 1.15rem 1.3rem; border-radius: 10px; border: 1px solid var(--border); margin-top: 1.6rem; width: 100%; max-width: 540px; text-align: center;">
+      <h3 style="color: var(--text); margin-bottom: 0.75rem; font-size: 0.95rem; font-weight: 600;">Nomi Squadre</h3>
+      <div style="display: flex; gap: 10px; justify-content: center; margin-bottom: 0.75rem;">
+        <input type="text" id="inputTeamNameA" placeholder="Squadra Rossa" style="flex: 1; padding: 0.55rem; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: white; text-align: center; font-weight: 600; font-size: 0.9rem;">
+        <input type="text" id="inputTeamNameB" placeholder="Squadra Blu" style="flex: 1; padding: 0.55rem; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: white; text-align: center; font-weight: 600; font-size: 0.9rem;">
       </div>
-      <button class="btn-score" style="background: var(--accent); color: black; width: 100%; padding: 0.6rem;" onclick="saveCustomTeamNames()">Salva Nomi Squadre</button>
+      <button class="btn-score" style="background: var(--accent); color: #0b0f17; border-color: var(--accent); width: 100%; padding: 0.55rem;" onclick="saveCustomTeamNames()">Salva Nomi Squadre</button>
     </div>
   </div>
 
   <!-- 1B. SELEZIONE FASE PER HOST -->
   <div id="hostPhaseSelectScreen" class="screen">
     <div class="mobile-container" style="max-width: 680px;">
-      <h1 class="brand-title" style="font-size: 2.4rem;">Modalità Host</h1>
-      <p class="brand-subtitle">Scegli da quale fase iniziare la partita</p>
+      <h1 class="brand-title" style="font-size: 2rem;">Modalità Host</h1>
+      <p class="brand-subtitle">Seleziona la fase di avvio</p>
 
-      <div class="role-selection" style="margin-bottom: 1.5rem;">
+      <div class="role-selection" style="margin-bottom: 1.4rem;">
         <div class="role-card" style="width: 290px;" onclick="startHostPhase1()">
-          <div style="font-size: 2.2rem; margin-bottom: 0.5rem;">🔔</div>
-          <h3 style="color: var(--accent); margin-bottom: 0.4rem;">Fase 1: TOP 30</h3>
-          <p style="color: var(--text-muted); font-size: 0.9rem;">Sfida a prenotazione col buzzer su smartphone.</p>
+          <h3 style="color: var(--accent); margin-bottom: 0.35rem;">Fase 1 · TOP 30</h3>
+          <p style="color: var(--text-muted); font-size: 0.86rem;">Sfida a prenotazione col buzzer su smartphone.</p>
         </div>
 
         <div class="role-card" style="width: 290px;" onclick="startHostPhase2Direct()">
-          <div style="font-size: 2.2rem; margin-bottom: 0.5rem;">🎯</div>
-          <h3 style="color: var(--accent); margin-bottom: 0.4rem;">Fase 2: Categorie</h3>
-          <p style="color: var(--text-muted); font-size: 0.9rem;">Griglia di 10 categorie con Bonus e Malus.</p>
+          <h3 style="color: var(--accent); margin-bottom: 0.35rem;">Fase 2 · Categorie</h3>
+          <p style="color: var(--text-muted); font-size: 0.86rem;">Griglia categorie con Bonus e Malus.</p>
         </div>
       </div>
 
-      <div style="background: var(--card-bg); padding: 1rem; border-radius: 12px; border: 1px solid #334155; margin-bottom: 1.2rem;">
-        <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.6rem;">
-          Se avvii direttamente dalla <strong>Fase 2</strong>, quale squadra sceglie per prima?
+      <div style="background: var(--card-bg); padding: 1rem; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 1.2rem;">
+        <div style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 0.6rem;">
+          Avvio diretto in <strong>Fase 2</strong> · Squadra che sceglie per prima:
         </div>
         <div style="display: flex; gap: 8px; justify-content: center;">
-          <button id="btnFirstTurnA" class="btn-score team-name-display-A" style="flex: 1; background: var(--team-a); padding: 0.6rem;" onclick="selectDirectPhase2Starter('A')">SQUADRA ROSSA</button>
-          <button id="btnFirstTurnB" class="btn-score team-name-display-B" style="flex: 1; background: #334155; padding: 0.6rem;" onclick="selectDirectPhase2Starter('B')">SQUADRA BLU</button>
+          <button id="btnFirstTurnA" class="btn-score team-name-display-A" style="flex: 1; background: var(--team-a); color: #0b0f17; border-color: transparent; padding: 0.55rem;" onclick="selectDirectPhase2Starter('A')">SQUADRA ROSSA</button>
+          <button id="btnFirstTurnB" class="btn-score team-name-display-B" style="flex: 1; background: #222c3e; padding: 0.55rem;" onclick="selectDirectPhase2Starter('B')">SQUADRA BLU</button>
         </div>
       </div>
 
-      <button class="btn-score" onclick="showScreen('homeScreen')" style="padding: 0.6rem 1.2rem;">⬅️ Torna alla Home</button>
+      <button class="btn-score" onclick="showScreen('homeScreen')" style="padding: 0.55rem 1.15rem;">Torna alla Home</button>
     </div>
   </div>
 
@@ -300,9 +585,9 @@
     <div class="main-dashboard">
       <div class="game-box">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-          <h2 style="color: var(--accent);">Fase 1: TOP 30</h2>
-          <button class="btn-score" style="background: var(--accent); color: black; font-size: 0.85rem;" onclick="goToPhase2()">
-            ⏭️ Passa a Fase 2
+          <h2 style="color: var(--text); font-size: 1.2rem; font-weight: 700;">Fase 1 · TOP 30</h2>
+          <button class="btn-score" style="background: var(--accent); color: #0b0f17; border-color: var(--accent); font-size: 0.82rem;" onclick="goToPhase2()">
+            Passa a Fase 2
           </button>
         </div>
         <div class="scoreboard">
@@ -325,59 +610,59 @@
         </div>
 
         <div class="audio-panel">
-          <p id="songCounter" style="color: var(--text-muted); font-weight: bold; margin-bottom: 0.5rem;">Top 30: In attesa...</p>
-          <h2 id="songSolution" style="margin: 0.8rem 0; color: var(--accent);">❓ ??? - ???</h2>
+          <p id="songCounter" style="color: var(--text-muted); font-weight: 600; font-size: 0.85rem; margin-bottom: 0.45rem;">Top 30: In attesa</p>
+          <h2 id="songSolution" style="margin: 0.7rem 0; color: var(--accent); font-size: 1.25rem;">??? - ???</h2>
           
           <div style="display: flex; gap: 6px; justify-content: center; flex-wrap: wrap;">
-            <button class="btn-score" style="background: var(--accent); color: black;" onclick="triggerNextSong()">🎲 Estrai Canzone</button>
-            <button class="btn-score" id="btnPlayAudio" onclick="toggleAudio()" disabled>▶️ Riproduci Snippet</button>
-            <button class="btn-score" style="background: var(--success);" onclick="revealSong()">👁️ Rivela Titolo</button>
+            <button class="btn-score" style="background: var(--accent); color: #0b0f17; border-color: var(--accent);" onclick="triggerNextSong()">Estrai Canzone</button>
+            <button class="btn-score" id="btnPlayAudio" onclick="toggleAudio()" disabled>Riproduci Snippet</button>
+            <button class="btn-score" style="background: #1f6f50; border-color: #2ea073;" onclick="revealSong()">Rivela Titolo</button>
           </div>
         </div>
 
         <div id="timerContainerHostPhase1" class="timer-box" style="display: none;">
-          <div style="font-size: 0.85rem; text-transform: uppercase; color: #fca5a5; font-weight: bold;">Tempo Rimanente</div>
+          <div style="font-size: 0.78rem; text-transform: uppercase; color: #fca5a5; font-weight: 600; letter-spacing: 0.5px;">Tempo Rimanente</div>
           <div class="timer-num" id="timerDisplayHostPhase1">5</div>
-          <button class="btn-score" style="background: #0f172a; margin-top: 0.5rem;" onclick="stopTimerManual()">⏹️ Ferma Timer</button>
+          <button class="btn-score" style="background: var(--bg); margin-top: 0.45rem;" onclick="stopTimerManual()">Ferma Timer</button>
         </div>
 
         <div class="buzzer-queue">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-            <h3>Ordini di Prenotazione Buzzer:</h3>
-            <button class="btn-score" style="font-size: 0.8rem;" onclick="resetBuzzerQueue()">🔄 Resetta Coda</button>
+            <h3 style="font-size: 1rem; font-weight: 600;">Prenotazioni Buzzer</h3>
+            <button class="btn-score" style="font-size: 0.78rem;" onclick="resetBuzzerQueue()">Resetta Coda</button>
           </div>
-          <div id="queueList"><p style="color: var(--text-muted); font-style: italic;">In attesa che qualcuno prema il buzzer...</p></div>
+          <div id="queueList"><p style="color: var(--text-muted); font-size: 0.88rem;">In attesa di prenotazioni.</p></div>
         </div>
 
-        <button id="btnGoToPhase2" class="btn-score" style="background: var(--accent); color: black; display: none; margin-top: 1.5rem; width: 100%; font-size: 1.1rem; padding: 1rem;" onclick="goToPhase2()">
-          🚀 Passa alla Fase 2: Selezione Categorie
+        <button id="btnGoToPhase2" class="btn-score" style="background: var(--accent); color: #0b0f17; border-color: var(--accent); display: none; margin-top: 1.4rem; width: 100%; font-size: 1rem; padding: 0.85rem;" onclick="goToPhase2()">
+          Passa alla Fase 2 · Categorie
         </button>
       </div>
 
       <div class="game-box">
-        <h3>Pannello Controlli Host</h3>
+        <h3 style="font-size: 1.05rem; font-weight: 600;">Controlli Host</h3>
 
         <div class="phase-switch-box">
-          <h4 style="color: var(--accent); margin-bottom: 0.5rem;">🔀 Cambio Fase</h4>
-          <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.6rem;">Passa in qualsiasi momento alla griglia categorie:</p>
-          <button class="btn-score" style="background: var(--accent); color: black; width: 100%; padding: 0.6rem;" onclick="goToPhase2()">
-            🎯 Vai alla Fase 2 (Categorie)
+          <h4 style="color: var(--text); font-size: 0.92rem; font-weight: 600; margin-bottom: 0.45rem;">Cambio Fase</h4>
+          <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.6rem;">Apri la griglia categorie:</p>
+          <button class="btn-score" style="background: var(--accent); color: #0b0f17; border-color: var(--accent); width: 100%; padding: 0.55rem;" onclick="goToPhase2()">
+            Fase 2 · Categorie
           </button>
         </div>
 
         <div class="manual-timer-box">
-          <h4 style="color: var(--accent); margin-bottom: 0.5rem;">⏱️ Timer Manuale Host</h4>
-          <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.6rem;">Imposta un conto alla rovescia a schermo:</p>
+          <h4 style="color: var(--text); font-size: 0.92rem; font-weight: 600; margin-bottom: 0.45rem;">Timer Manuale</h4>
+          <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.6rem;">Conto alla rovescia sincronizzato:</p>
           <div style="display: flex; gap: 6px; justify-content: center; align-items: center;">
-            <input type="number" id="manualTimerInputPhase1" value="5" min="1" max="300" style="width: 70px; padding: 0.5rem; border-radius: 6px; background: #0f172a; color: white; border: 1px solid #334155; text-align: center; font-weight: bold;">
-            <span style="font-size: 0.85rem;">sec.</span>
-            <button class="btn-score" style="background: var(--accent); color: black;" onclick="startCustomTimer('manualTimerInputPhase1')">▶️ Avvia</button>
-            <button class="btn-score" style="background: var(--error);" onclick="stopTimerManual()">⏹️ Ferma</button>
+            <input type="number" id="manualTimerInputPhase1" value="5" min="1" max="300" style="width: 68px; padding: 0.45rem; border-radius: 6px; background: var(--card-bg); color: white; border: 1px solid var(--border); text-align: center; font-weight: 600;">
+            <span style="font-size: 0.82rem; color: var(--text-muted);">sec.</span>
+            <button class="btn-score" style="background: var(--accent); color: #0b0f17; border-color: var(--accent);" onclick="startCustomTimer('manualTimerInputPhase1')">Avvia</button>
+            <button class="btn-score" style="background: #7c2d36; border-color: #cf5656;" onclick="stopTimerManual()">Ferma</button>
           </div>
         </div>
 
-        <button class="btn-score" style="background: var(--error); color: white; width: 100%; margin-top: 2rem; padding: 0.8rem;" onclick="resetFullGame()">
-          ⚠️ Azzera Partita e Ricomincia
+        <button class="btn-score" style="background: #7c2d36; border-color: #cf5656; color: white; width: 100%; margin-top: 1.8rem; padding: 0.7rem;" onclick="resetFullGame()">
+          Azzera Partita
         </button>
       </div>
     </div>
@@ -389,16 +674,16 @@
       <div class="game-box">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.5rem;">
           <div>
-            <h2 style="color: var(--accent);">FASE 2: CATEGORIE</h2>
-            <small style="color: var(--text-muted);">Puoi cliccare anche categorie già scelte per riselezionarle.</small>
+            <h2 style="color: var(--text); font-size: 1.2rem; font-weight: 700;">Fase 2 · Categorie</h2>
+            <small style="color: var(--text-muted);">Le categorie già scelte possono essere riselezionate.</small>
           </div>
-          <button class="btn-score" style="font-size: 0.85rem;" onclick="switchBackToPhase1()">
-            🔔 Vai a Fase 1
+          <button class="btn-score" style="font-size: 0.82rem;" onclick="switchBackToPhase1()">
+            Vai a Fase 1
           </button>
         </div>
         
-        <div id="turnBanner" style="background: #0f172a; padding: 0.8rem; border-radius: 10px; border: 2px solid var(--accent); text-align: center; margin-bottom: 1.2rem; font-weight: bold; font-size: 1.1rem;">
-          Tocca alla <span id="currentTurnTeamName" style="text-transform: uppercase;">...</span> scegliere la categoria!
+        <div id="turnBanner" style="background: var(--bg); padding: 0.7rem 0.9rem; border-radius: 8px; border: 1px solid var(--border); text-align: center; margin-bottom: 1.15rem; font-weight: 600; font-size: 1rem;">
+          Turno di <span id="currentTurnTeamName" style="text-transform: uppercase;">...</span>
         </div>
 
         <div class="scoreboard">
@@ -421,28 +706,28 @@
         </div>
 
         <div id="timerContainerHostPhase2Grid" class="timer-box" style="display: none;">
-          <div style="font-size: 0.85rem; text-transform: uppercase; color: #fca5a5; font-weight: bold;">Tempo Rimanente</div>
+          <div style="font-size: 0.78rem; text-transform: uppercase; color: #fca5a5; font-weight: 600;">Tempo Rimanente</div>
           <div class="timer-num" id="timerDisplayHostPhase2Grid">5</div>
-          <button class="btn-score" style="background: #0f172a; margin-top: 0.5rem;" onclick="stopTimerManual()">⏹️ Ferma Timer</button>
+          <button class="btn-score" style="background: var(--bg); margin-top: 0.45rem;" onclick="stopTimerManual()">Ferma Timer</button>
         </div>
 
-        <div id="categoriesGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.8rem;"></div>
+        <div id="categoriesGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem;"></div>
       </div>
 
       <div class="game-box">
-        <h3>Bonus & Malus Disponibili</h3>
-        <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 0.8rem;">Utilizzabili in qualsiasi momento della Fase 2:</p>
+        <h3 style="font-size: 1.05rem; font-weight: 600;">Bonus & Malus</h3>
+        <p style="color: var(--text-muted); font-size: 0.82rem; margin-bottom: 0.8rem;">Disponibili in qualsiasi momento della Fase 2:</p>
         
-        <div class="perk-box" style="border-color: var(--team-a); margin-bottom: 0.8rem;">
+        <div class="perk-box" style="margin-bottom: 0.8rem;">
           <div class="perk-title team-name-display-A" style="color: var(--team-a);">SQUADRA ROSSA</div>
           <div class="perk-buttons">
-            <span style="font-size: 0.75rem; width: 100%; font-weight: bold; color: var(--success);">BONUS:</span>
+            <span style="font-size: 0.72rem; width: 100%; font-weight: 600; color: var(--success);">BONUS</span>
             <button class="btn-perk bonus" data-perk-id="perk_A_bonus_0" onclick="usePerk('A','bonus',0)">INIZIALI</button>
             <button class="btn-perk bonus" data-perk-id="perk_A_bonus_1" onclick="usePerk('A','bonus',1)">MINUTAGGIO</button>
             <button class="btn-perk bonus" data-perk-id="perk_A_bonus_2" onclick="usePerk('A','bonus',2)">FURTO</button>
             <button class="btn-perk bonus" data-perk-id="perk_A_bonus_3" onclick="usePerk('A','bonus',3)">SKIP</button>
             
-            <span style="font-size: 0.75rem; width: 100%; margin-top: 6px; font-weight: bold; color: var(--error);">MALUS:</span>
+            <span style="font-size: 0.72rem; width: 100%; margin-top: 5px; font-weight: 600; color: var(--error);">MALUS</span>
             <button class="btn-perk malus" data-perk-id="perk_A_malus_0" onclick="usePerk('A','malus',0)">CANTALE</button>
             <button class="btn-perk malus" data-perk-id="perk_A_malus_1" onclick="usePerk('A','malus',1)">CATEGORIA</button>
             <button class="btn-perk malus" data-perk-id="perk_A_malus_2" onclick="usePerk('A','malus',2)">ZITTO</button>
@@ -450,16 +735,16 @@
           </div>
         </div>
 
-        <div class="perk-box" style="border-color: var(--team-b);">
+        <div class="perk-box">
           <div class="perk-title team-name-display-B" style="color: var(--team-b);">SQUADRA BLU</div>
           <div class="perk-buttons">
-            <span style="font-size: 0.75rem; width: 100%; font-weight: bold; color: var(--success);">BONUS:</span>
+            <span style="font-size: 0.72rem; width: 100%; font-weight: 600; color: var(--success);">BONUS</span>
             <button class="btn-perk bonus" data-perk-id="perk_B_bonus_0" onclick="usePerk('B','bonus',0)">INIZIALI</button>
             <button class="btn-perk bonus" data-perk-id="perk_B_bonus_1" onclick="usePerk('B','bonus',1)">MINUTAGGIO</button>
             <button class="btn-perk bonus" data-perk-id="perk_B_bonus_2" onclick="usePerk('B','bonus',2)">FURTO</button>
             <button class="btn-perk bonus" data-perk-id="perk_B_bonus_3" onclick="usePerk('B','bonus',3)">SKIP</button>
             
-            <span style="font-size: 0.75rem; width: 100%; margin-top: 6px; font-weight: bold; color: var(--error);">MALUS:</span>
+            <span style="font-size: 0.72rem; width: 100%; margin-top: 5px; font-weight: 600; color: var(--error);">MALUS</span>
             <button class="btn-perk malus" data-perk-id="perk_B_malus_0" onclick="usePerk('B','malus',0)">CANTALE</button>
             <button class="btn-perk malus" data-perk-id="perk_B_malus_1" onclick="usePerk('B','malus',1)">CATEGORIA</button>
             <button class="btn-perk malus" data-perk-id="perk_B_malus_2" onclick="usePerk('B','malus',2)">ZITTO</button>
@@ -468,31 +753,31 @@
         </div>
 
         <div id="minutaggioControlBox_grid" class="minutaggio-box" style="display: none;">
-          <h4 style="color: var(--accent); margin-bottom: 0.5rem;">⏱️ BONUS MINUTAGGIO ATTIVO</h4>
-          <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.8rem;">Seleziona la categoria e imposta il secondo da cui far partire le canzoni:</p>
+          <h4 style="color: var(--accent); font-size: 0.9rem; font-weight: 600; margin-bottom: 0.45rem;">Bonus Minutaggio</h4>
+          <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.75rem;">Secondo di partenza per la categoria selezionata:</p>
           
-          <select id="minutaggioCategorySelect_grid" style="width: 100%; padding: 0.6rem; border-radius: 6px; background: #1e293b; color: white; border: 1px solid #334155; font-size: 0.9rem; margin-bottom: 0.8rem;">
+          <select id="minutaggioCategorySelect_grid" style="width: 100%; padding: 0.55rem; border-radius: 6px; background: var(--card-bg); color: white; border: 1px solid var(--border); font-size: 0.88rem; margin-bottom: 0.75rem;">
           </select>
 
           <div style="display: flex; gap: 8px; justify-content: center; align-items: center;">
-            <input type="number" id="minutaggioSecondsInput_grid" placeholder="Secondi (es. 45)" min="0" max="300" style="width: 110px; padding: 0.6rem; border-radius: 6px; background: #1e293b; color: white; border: 1px solid #334155; font-size: 0.9rem; text-align: center;">
-            <button class="btn-score" style="background: var(--accent); color: black;" onclick="applyCustomMinutaggio('grid')">Applica</button>
+            <input type="number" id="minutaggioSecondsInput_grid" placeholder="Secondi" min="0" max="300" style="width: 105px; padding: 0.55rem; border-radius: 6px; background: var(--card-bg); color: white; border: 1px solid var(--border); font-size: 0.88rem; text-align: center;">
+            <button class="btn-score" style="background: var(--accent); color: #0b0f17; border-color: var(--accent);" onclick="applyCustomMinutaggio('grid')">Applica</button>
           </div>
         </div>
 
         <div class="manual-timer-box">
-          <h4 style="color: var(--accent); margin-bottom: 0.5rem;">⏱️ Timer Manuale Host</h4>
-          <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.6rem;">Imposta un conto alla rovescia a schermo:</p>
+          <h4 style="color: var(--text); font-size: 0.92rem; font-weight: 600; margin-bottom: 0.45rem;">Timer Manuale</h4>
+          <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.6rem;">Conto alla rovescia sincronizzato:</p>
           <div style="display: flex; gap: 6px; justify-content: center; align-items: center;">
-            <input type="number" id="manualTimerInputPhase2" value="5" min="1" max="300" style="width: 70px; padding: 0.5rem; border-radius: 6px; background: #0f172a; color: white; border: 1px solid #334155; text-align: center; font-weight: bold;">
-            <span style="font-size: 0.85rem;">sec.</span>
-            <button class="btn-score" style="background: var(--accent); color: black;" onclick="startCustomTimer('manualTimerInputPhase2')">▶️ Avvia</button>
-            <button class="btn-score" style="background: var(--error);" onclick="stopTimerManual()">⏹️ Ferma</button>
+            <input type="number" id="manualTimerInputPhase2" value="5" min="1" max="300" style="width: 68px; padding: 0.45rem; border-radius: 6px; background: var(--card-bg); color: white; border: 1px solid var(--border); text-align: center; font-weight: 600;">
+            <span style="font-size: 0.82rem; color: var(--text-muted);">sec.</span>
+            <button class="btn-score" style="background: var(--accent); color: #0b0f17; border-color: var(--accent);" onclick="startCustomTimer('manualTimerInputPhase2')">Avvia</button>
+            <button class="btn-score" style="background: #7c2d36; border-color: #cf5656;" onclick="stopTimerManual()">Ferma</button>
           </div>
         </div>
 
-        <button class="btn-score" style="background: var(--error); color: white; width: 100%; margin-top: 1.5rem; padding: 0.8rem;" onclick="resetFullGame()">
-          ⚠️ Azzera Partita e Ricomincia
+        <button class="btn-score" style="background: #7c2d36; border-color: #cf5656; color: white; width: 100%; margin-top: 1.4rem; padding: 0.7rem;" onclick="resetFullGame()">
+          Azzera Partita
         </button>
       </div>
     </div>
@@ -503,13 +788,13 @@
     <div class="main-dashboard">
       <div class="game-box">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem;">
-          <h2 id="activeCategoryTitle" style="color: var(--accent);">Categoria: ...</h2>
-          <button class="btn-score" style="background: var(--accent); color: black;" onclick="finishCategoryRound()">
-            ↩️ Torna alle Categorie
+          <h2 id="activeCategoryTitle" style="color: var(--text); font-size: 1.2rem; font-weight: 700;">Categoria</h2>
+          <button class="btn-score" style="background: var(--accent); color: #0b0f17; border-color: var(--accent);" onclick="finishCategoryRound()">
+            Torna alle Categorie
           </button>
         </div>
 
-        <div id="activeCategoryTurnBanner" style="background: #0f172a; padding: 0.6rem; border-radius: 10px; border: 2px solid var(--accent); text-align: center; margin-bottom: 1rem; font-weight: bold; font-size: 0.95rem;">
+        <div id="activeCategoryTurnBanner" style="background: var(--bg); padding: 0.6rem 0.85rem; border-radius: 8px; border: 1px solid var(--border); text-align: center; margin-bottom: 1rem; font-weight: 600; font-size: 0.92rem;">
           Turno attivo: <span id="activeCategoryTurnTeamName" style="text-transform: uppercase;">...</span>
         </div>
 
@@ -535,28 +820,28 @@
         <div id="initialsRevealBanner" class="initials-banner" style="display: none;"></div>
 
         <div id="timerContainerHostCat" class="timer-box" style="display: none;">
-          <div style="font-size: 0.85rem; text-transform: uppercase; color: #fca5a5; font-weight: bold;">Tempo Rimanente</div>
+          <div style="font-size: 0.78rem; text-transform: uppercase; color: #fca5a5; font-weight: 600;">Tempo Rimanente</div>
           <div class="timer-num" id="timerDisplayHostCat">5</div>
-          <button class="btn-score" style="background: #0f172a; margin-top: 0.5rem;" onclick="stopTimerManual()">⏹️ Ferma Timer</button>
+          <button class="btn-score" style="background: var(--bg); margin-top: 0.45rem;" onclick="stopTimerManual()">Ferma Timer</button>
         </div>
 
         <div id="categorySongsList"></div>
       </div>
 
       <div class="game-box">
-        <h3>Bonus & Malus in Gioco</h3>
-        <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 0.8rem;">Attiva un Bonus in qualsiasi momento:</p>
+        <h3 style="font-size: 1.05rem; font-weight: 600;">Bonus & Malus</h3>
+        <p style="color: var(--text-muted); font-size: 0.82rem; margin-bottom: 0.8rem;">Attivabili in qualsiasi momento:</p>
 
-        <div class="perk-box" style="border-color: var(--team-a); margin-bottom: 0.8rem;">
+        <div class="perk-box" style="margin-bottom: 0.8rem;">
           <div class="perk-title team-name-display-A" style="color: var(--team-a);">SQUADRA ROSSA</div>
           <div class="perk-buttons">
-            <span style="font-size: 0.75rem; width: 100%; font-weight: bold; color: var(--success);">BONUS:</span>
+            <span style="font-size: 0.72rem; width: 100%; font-weight: 600; color: var(--success);">BONUS</span>
             <button class="btn-perk bonus" data-perk-id="perk_A_bonus_0" onclick="usePerk('A','bonus',0)">INIZIALI</button>
             <button class="btn-perk bonus" data-perk-id="perk_A_bonus_1" onclick="usePerk('A','bonus',1)">MINUTAGGIO</button>
             <button class="btn-perk bonus" data-perk-id="perk_A_bonus_2" onclick="usePerk('A','bonus',2)">FURTO</button>
             <button class="btn-perk bonus" data-perk-id="perk_A_bonus_3" onclick="usePerk('A','bonus',3)">SKIP</button>
             
-            <span style="font-size: 0.75rem; width: 100%; margin-top: 6px; font-weight: bold; color: var(--error);">MALUS:</span>
+            <span style="font-size: 0.72rem; width: 100%; margin-top: 5px; font-weight: 600; color: var(--error);">MALUS</span>
             <button class="btn-perk malus" data-perk-id="perk_A_malus_0" onclick="usePerk('A','malus',0)">CANTALE</button>
             <button class="btn-perk malus" data-perk-id="perk_A_malus_1" onclick="usePerk('A','malus',1)">CATEGORIA</button>
             <button class="btn-perk malus" data-perk-id="perk_A_malus_2" onclick="usePerk('A','malus',2)">ZITTO</button>
@@ -564,16 +849,16 @@
           </div>
         </div>
 
-        <div class="perk-box" style="border-color: var(--team-b); margin-bottom: 0.8rem;">
+        <div class="perk-box" style="margin-bottom: 0.8rem;">
           <div class="perk-title team-name-display-B" style="color: var(--team-b);">SQUADRA BLU</div>
           <div class="perk-buttons">
-            <span style="font-size: 0.75rem; width: 100%; font-weight: bold; color: var(--success);">BONUS:</span>
+            <span style="font-size: 0.72rem; width: 100%; font-weight: 600; color: var(--success);">BONUS</span>
             <button class="btn-perk bonus" data-perk-id="perk_B_bonus_0" onclick="usePerk('B','bonus',0)">INIZIALI</button>
             <button class="btn-perk bonus" data-perk-id="perk_B_bonus_1" onclick="usePerk('B','bonus',1)">MINUTAGGIO</button>
             <button class="btn-perk bonus" data-perk-id="perk_B_bonus_2" onclick="usePerk('B','bonus',2)">FURTO</button>
             <button class="btn-perk bonus" data-perk-id="perk_B_bonus_3" onclick="usePerk('B','bonus',3)">SKIP</button>
             
-            <span style="font-size: 0.75rem; width: 100%; margin-top: 6px; font-weight: bold; color: var(--error);">MALUS:</span>
+            <span style="font-size: 0.72rem; width: 100%; margin-top: 5px; font-weight: 600; color: var(--error);">MALUS</span>
             <button class="btn-perk malus" data-perk-id="perk_B_malus_0" onclick="usePerk('B','malus',0)">CANTALE</button>
             <button class="btn-perk malus" data-perk-id="perk_B_malus_1" onclick="usePerk('B','malus',1)">CATEGORIA</button>
             <button class="btn-perk malus" data-perk-id="perk_B_malus_2" onclick="usePerk('B','malus',2)">ZITTO</button>
@@ -582,25 +867,25 @@
         </div>
 
         <div id="minutaggioControlBox_cat" class="minutaggio-box" style="display: none;">
-          <h4 style="color: var(--accent); margin-bottom: 0.5rem;">⏱️ BONUS MINUTAGGIO ATTIVO</h4>
-          <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.8rem;">Seleziona la categoria e imposta il secondo di partenza:</p>
+          <h4 style="color: var(--accent); font-size: 0.9rem; font-weight: 600; margin-bottom: 0.45rem;">Bonus Minutaggio</h4>
+          <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.75rem;">Secondo di partenza per la categoria selezionata:</p>
           
-          <select id="minutaggioCategorySelect_cat" style="width: 100%; padding: 0.6rem; border-radius: 6px; background: #1e293b; color: white; border: 1px solid #334155; font-size: 0.9rem; margin-bottom: 0.8rem;">
+          <select id="minutaggioCategorySelect_cat" style="width: 100%; padding: 0.55rem; border-radius: 6px; background: var(--card-bg); color: white; border: 1px solid var(--border); font-size: 0.88rem; margin-bottom: 0.75rem;">
           </select>
 
           <div style="display: flex; gap: 8px; justify-content: center; align-items: center;">
-            <input type="number" id="minutaggioSecondsInput_cat" placeholder="Secondi (es. 45)" min="0" max="300" style="width: 110px; padding: 0.6rem; border-radius: 6px; background: #1e293b; color: white; border: 1px solid #334155; font-size: 0.9rem; text-align: center;">
-            <button class="btn-score" style="background: var(--accent); color: black;" onclick="applyCustomMinutaggio('cat')">Applica</button>
+            <input type="number" id="minutaggioSecondsInput_cat" placeholder="Secondi" min="0" max="300" style="width: 105px; padding: 0.55rem; border-radius: 6px; background: var(--card-bg); color: white; border: 1px solid var(--border); font-size: 0.88rem; text-align: center;">
+            <button class="btn-score" style="background: var(--accent); color: #0b0f17; border-color: var(--accent);" onclick="applyCustomMinutaggio('cat')">Applica</button>
           </div>
         </div>
 
         <div class="manual-timer-box">
-          <h4 style="color: var(--accent); margin-bottom: 0.5rem;">⏱️ Timer Manuale Host</h4>
+          <h4 style="color: var(--text); font-size: 0.92rem; font-weight: 600; margin-bottom: 0.45rem;">Timer Manuale</h4>
           <div style="display: flex; gap: 6px; justify-content: center; align-items: center;">
-            <input type="number" id="manualTimerInputCat" value="5" min="1" max="300" style="width: 70px; padding: 0.5rem; border-radius: 6px; background: #0f172a; color: white; border: 1px solid #334155; text-align: center; font-weight: bold;">
-            <span style="font-size: 0.85rem;">sec.</span>
-            <button class="btn-score" style="background: var(--accent); color: black;" onclick="startCustomTimer('manualTimerInputCat')">▶️ Avvia</button>
-            <button class="btn-score" style="background: var(--error);" onclick="stopTimerManual()">⏹️ Ferma</button>
+            <input type="number" id="manualTimerInputCat" value="5" min="1" max="300" style="width: 68px; padding: 0.45rem; border-radius: 6px; background: var(--card-bg); color: white; border: 1px solid var(--border); text-align: center; font-weight: 600;">
+            <span style="font-size: 0.82rem; color: var(--text-muted);">sec.</span>
+            <button class="btn-score" style="background: var(--accent); color: #0b0f17; border-color: var(--accent);" onclick="startCustomTimer('manualTimerInputCat')">Avvia</button>
+            <button class="btn-score" style="background: #7c2d36; border-color: #cf5656;" onclick="stopTimerManual()">Ferma</button>
           </div>
         </div>
       </div>
@@ -610,12 +895,13 @@
   <!-- 5. SCHERMATA FINALE VINCITORE -->
   <div id="winnerScreen" class="screen">
     <div class="winner-card">
-      <h1 style="font-size: 3rem; margin-bottom: 0.5rem;">🎉 FINE PARTITA 🎉</h1>
-      <h2 id="winnerTextDisplay" style="color: var(--accent); margin: 1.5rem 0; font-size: 1.8rem; line-height: 1.4;">
-        Calcolo vincitore...
+      <div style="font-size: 0.82rem; text-transform: uppercase; letter-spacing: 2px; color: var(--text-muted); margin-bottom: 0.4rem;">Esito Finale</div>
+      <h1 style="font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem;">Fine Partita</h1>
+      <h2 id="winnerTextDisplay" style="color: var(--accent); margin: 1.25rem 0; font-size: 1.45rem; font-weight: 600; line-height: 1.4;">
+        Calcolo risultato...
       </h2>
 
-      <div style="display: flex; gap: 1rem; justify-content: center; margin: 2rem 0;">
+      <div style="display: flex; gap: 1rem; justify-content: center; margin: 1.6rem 0;">
         <div class="team-score team-a" style="flex: 1;">
           <div class="team-name-display-A">SQUADRA ROSSA</div>
           <div class="score-num" id="winnerScoreA">0</div>
@@ -626,8 +912,8 @@
         </div>
       </div>
 
-      <button class="btn-score" style="background: var(--accent); color: black; font-size: 1.2rem; padding: 1rem 2rem; width: 100%; border-radius: 12px;" onclick="resetFullGame()">
-        🔄 Gioca Un'Altra Partita
+      <button class="btn-score" style="background: var(--accent); color: #0b0f17; border-color: var(--accent); font-size: 1rem; padding: 0.85rem 1.5rem; width: 100%; border-radius: 8px;" onclick="resetFullGame()">
+        Nuova Partita
       </button>
     </div>
   </div>
@@ -636,58 +922,54 @@
   <div id="assistantScreen" class="screen">
     <div class="mobile-container">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-        <h2 style="color: var(--accent); font-size: 1.4rem;">🎙️ Regia Host</h2>
-        <button onclick="showScreen('homeScreen')" class="btn-score" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;">🚪 Esci</button>
+        <h2 style="color: var(--text); font-size: 1.2rem; font-weight: 700;">Regia Host</h2>
+        <button onclick="showScreen('homeScreen')" class="btn-score" style="font-size: 0.8rem; padding: 0.4rem 0.75rem;">Esci</button>
       </div>
 
-      <!-- Segnapunti Mobile Assistente -->
       <div class="scoreboard" style="margin-bottom: 1rem;">
-        <div class="team-score team-a" style="padding: 0.6rem;">
-          <div class="team-name-display-A" style="font-size: 0.85rem;">ROSSA</div>
-          <div class="score-num" id="scoreA_assistant" style="font-size: 1.8rem;">0</div>
+        <div class="team-score team-a" style="padding: 0.65rem;">
+          <div class="team-name-display-A" style="font-size: 0.82rem;">ROSSA</div>
+          <div class="score-num" id="scoreA_assistant" style="font-size: 1.65rem;">0</div>
           <div>
-            <button class="btn-score" style="padding: 0.3rem 0.6rem;" onclick="updateScore('A', -1)">-1</button>
-            <button class="btn-score" style="padding: 0.3rem 0.6rem;" onclick="updateScore('A', 1)">+1</button>
+            <button class="btn-score" style="padding: 0.3rem 0.55rem;" onclick="updateScore('A', -1)">-1</button>
+            <button class="btn-score" style="padding: 0.3rem 0.55rem;" onclick="updateScore('A', 1)">+1</button>
           </div>
         </div>
-        <div class="team-score team-b" style="padding: 0.6rem;">
-          <div class="team-name-display-B" style="font-size: 0.85rem;">BLU</div>
-          <div class="score-num" id="scoreB_assistant" style="font-size: 1.8rem;">0</div>
+        <div class="team-score team-b" style="padding: 0.65rem;">
+          <div class="team-name-display-B" style="font-size: 0.82rem;">BLU</div>
+          <div class="score-num" id="scoreB_assistant" style="font-size: 1.65rem;">0</div>
           <div>
-            <button class="btn-score" style="padding: 0.3rem 0.6rem;" onclick="updateScore('B', -1)">-1</button>
-            <button class="btn-score" style="padding: 0.3rem 0.6rem;" onclick="updateScore('B', 1)">+1</button>
+            <button class="btn-score" style="padding: 0.3rem 0.55rem;" onclick="updateScore('B', -1)">-1</button>
+            <button class="btn-score" style="padding: 0.3rem 0.55rem;" onclick="updateScore('B', 1)">+1</button>
           </div>
         </div>
       </div>
 
-      <!-- Controllo Rapido Timer Assistente -->
-      <div class="manual-timer-box" style="margin-top: 0; margin-bottom: 1rem; padding: 0.8rem;">
+      <div class="manual-timer-box" style="margin-top: 0; margin-bottom: 1rem; padding: 0.75rem;">
         <div style="display: flex; justify-content: space-between; align-items: center;">
-          <span style="font-weight: bold; font-size: 0.9rem;">⏱️ Timer Rapido:</span>
+          <span style="font-weight: 600; font-size: 0.86rem; color: var(--text-muted);">Timer Rapido:</span>
           <div style="display: flex; gap: 4px;">
-            <button class="btn-score" style="background: var(--accent); color: black;" onclick="socket.emit('triggerTimerStart', { duration: 5 })">5s</button>
-            <button class="btn-score" style="background: var(--accent); color: black;" onclick="socket.emit('triggerTimerStart', { duration: 10 })">10s</button>
-            <button class="btn-score" style="background: var(--error);" onclick="stopTimerManual()">⏹️</button>
+            <button class="btn-score" style="background: var(--accent); color: #0b0f17; border-color: var(--accent);" onclick="socket.emit('triggerTimerStart', { duration: 5 })">5s</button>
+            <button class="btn-score" style="background: var(--accent); color: #0b0f17; border-color: var(--accent);" onclick="socket.emit('triggerTimerStart', { duration: 10 })">10s</button>
+            <button class="btn-score" style="background: #7c2d36; border-color: #cf5656;" onclick="stopTimerManual()">Stop</button>
           </div>
         </div>
       </div>
 
-      <!-- Riquadro Soluzioni In Tempo Reale -->
-      <div class="game-box" style="text-align: left; padding: 1.2rem;">
-        <div style="font-size: 0.8rem; text-transform: uppercase; color: var(--text-muted); font-weight: bold; margin-bottom: 0.3rem;">Stato Attuale:</div>
-        <h3 id="assistantPhaseStatus" style="color: #fff; margin-bottom: 0.8rem;">In attesa di inizio gioco...</h3>
+      <div class="game-box" style="text-align: left; padding: 1.15rem;">
+        <div style="font-size: 0.74rem; text-transform: uppercase; color: var(--text-muted); font-weight: 600; letter-spacing: 0.5px; margin-bottom: 0.25rem;">Stato Corrente</div>
+        <h3 id="assistantPhaseStatus" style="color: var(--text); font-size: 1rem; font-weight: 600; margin-bottom: 0.8rem;">In attesa di avvio</h3>
 
-        <div id="assistantSongContainer" style="background: #0f172a; padding: 1rem; border-radius: 10px; border: 1px solid var(--accent); margin-bottom: 1rem;">
-          <div style="font-size: 0.75rem; color: var(--accent); font-weight: bold; text-transform: uppercase; margin-bottom: 4px;">🎵 Brano Attivo in Riproduzione:</div>
-          <div id="assistantCurrentSongTitle" style="font-size: 1.15rem; font-weight: 900; color: #fff;">Nessun brano attivo</div>
-          <div id="assistantCurrentSongArtist" style="font-size: 0.95rem; color: var(--text-muted); margin-top: 2px;">-</div>
-          <div id="assistantCurrentSongMeta" style="font-size: 0.85rem; color: var(--accent); margin-top: 6px; font-weight: bold;"></div>
+        <div id="assistantSongContainer" style="background: var(--bg); padding: 0.9rem; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 0.9rem;">
+          <div style="font-size: 0.72rem; color: var(--accent); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 3px;">Brano Attivo</div>
+          <div id="assistantCurrentSongTitle" style="font-size: 1.05rem; font-weight: 700; color: var(--text);">Nessun brano attivo</div>
+          <div id="assistantCurrentSongArtist" style="font-size: 0.88rem; color: var(--text-muted); margin-top: 2px;">-</div>
+          <div id="assistantCurrentSongMeta" style="font-size: 0.8rem; color: var(--accent); margin-top: 5px; font-weight: 600;"></div>
         </div>
 
-        <!-- Lista 5 brani estratti nella categoria attiva per la Fase 2 -->
         <div id="assistantCategorySongsList" style="display: none;">
-          <div style="font-size: 0.8rem; color: var(--accent); font-weight: bold; margin-bottom: 0.5rem; text-transform: uppercase;">
-            📋 Tracce Estratte per questa Categoria:
+          <div style="font-size: 0.74rem; color: var(--text-muted); font-weight: 600; margin-bottom: 0.45rem; text-transform: uppercase; letter-spacing: 0.5px;">
+            Tracce Categoria
           </div>
           <div id="assistantCatSongsRows"></div>
         </div>
@@ -698,61 +980,61 @@
   <!-- 7. SELEZIONE SQUADRA GIOCATORE -->
   <div id="playerSetupScreen" class="screen">
     <div class="mobile-container">
-      <h2 style="margin-bottom: 1.5rem;">Entra in Gioco</h2>
-      <input type="text" id="playerNameInput" placeholder="Inserisci il tuo nome" style="width: 100%; padding: 0.9rem; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: white; font-size: 1rem; margin-bottom: 1.5rem; text-align: center;">
-      <button class="team-select-btn team-name-display-A" style="background: var(--team-a);" onclick="joinTeam('A')">Entra nella SQUADRA ROSSA</button>
-      <button class="team-select-btn team-name-display-B" style="background: var(--team-b);" onclick="joinTeam('B')">Entra nella SQUADRA BLU</button>
+      <h2 style="margin-bottom: 1.35rem; font-size: 1.35rem; font-weight: 700;">Registrazione Giocatore</h2>
+      <input type="text" id="playerNameInput" placeholder="Nome giocatore" style="width: 100%; padding: 0.85rem; border-radius: 8px; border: 1px solid var(--border); background: var(--card-bg); color: white; font-size: 0.95rem; margin-bottom: 1.25rem; text-align: center;">
+      <button class="team-select-btn team-name-display-A" style="background: var(--team-a); color: #0b0f17;" onclick="joinTeam('A')">SQUADRA ROSSA</button>
+      <button class="team-select-btn team-name-display-B" style="background: var(--team-b); color: #0b0f17;" onclick="joinTeam('B')">SQUADRA BLU</button>
     </div>
   </div>
 
   <!-- 8. DISPLAY GIOCATORE -->
   <div id="playerBuzzerScreen" class="screen">
     <div class="mobile-container">
-      <h2 id="playerInfoDisplay" style="margin-bottom: 0.2rem;"></h2>
-      <p id="playerStatus" style="color: var(--text-muted); font-size: 0.9rem;">Pronto per il gioco!</p>
+      <h2 id="playerInfoDisplay" style="margin-bottom: 0.2rem; font-size: 1.2rem; font-weight: 700;"></h2>
+      <p id="playerStatus" style="color: var(--text-muted); font-size: 0.88rem;">Pronto</p>
 
-      <div class="buzzer-btn" id="buzzerBtn" onclick="pressBuzzer()">BUZZ!</div>
+      <div class="buzzer-btn" id="buzzerBtn" onclick="pressBuzzer()">BUZZ</div>
 
-      <div id="playerTimerContainer" class="timer-box" style="display: none; margin-top: 1rem;">
-        <span style="font-size: 0.85rem; color: #fca5a5; font-weight: bold; text-transform: uppercase;">TEMPO RIMANENTE:</span>
-        <div id="playerTimerDisplay" class="timer-num" style="font-size: 3rem;">5</div>
+      <div id="playerTimerContainer" class="timer-box" style="display: none; margin-top: 0.9rem;">
+        <span style="font-size: 0.78rem; color: #fca5a5; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Tempo Rimanente</span>
+        <div id="playerTimerDisplay" class="timer-num" style="font-size: 2.7rem;">5</div>
       </div>
 
-      <div id="playerPhase2Panel" style="display: none; background: #1e293b; border-radius: 12px; padding: 1rem; margin-top: 1rem; border: 1px solid #334155; text-align: left;">
-        <div style="text-align: center; margin-bottom: 0.8rem; padding-bottom: 0.6rem; border-bottom: 1px solid #334155;">
-          <span style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Categoria Attiva:</span>
-          <h3 id="mobileActiveCategory" style="color: var(--accent); margin-top: 2px;">In attesa di selezione...</h3>
-          <div id="mobileTurnInfo" style="font-size: 0.85rem; font-weight: bold; margin-top: 4px; color: #fff;"></div>
-          <div id="mobileInitialsHint" class="initials-banner" style="display: none; margin-top: 0.6rem; margin-bottom: 0; font-size: 0.9rem;"></div>
+      <div id="playerPhase2Panel" style="display: none; background: var(--card-bg); border-radius: 10px; padding: 1rem; margin-top: 1rem; border: 1px solid var(--border); text-align: left;">
+        <div style="text-align: center; margin-bottom: 0.75rem; padding-bottom: 0.55rem; border-bottom: 1px solid var(--border);">
+          <span style="font-size: 0.74rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Categoria Attiva</span>
+          <h3 id="mobileActiveCategory" style="color: var(--accent); font-size: 1rem; margin-top: 2px;">In attesa di selezione</h3>
+          <div id="mobileTurnInfo" style="font-size: 0.84rem; font-weight: 600; margin-top: 4px; color: var(--text);"></div>
+          <div id="mobileInitialsHint" class="initials-banner" style="display: none; margin-top: 0.55rem; margin-bottom: 0; font-size: 0.85rem;"></div>
         </div>
 
-        <div style="margin-bottom: 0.8rem;">
-          <div id="labelMyTeamPerks" style="font-size: 0.85rem; font-weight: bold; margin-bottom: 0.3rem; color: var(--accent);">LA TUA SQUADRA</div>
-          <div style="background: #0f172a; padding: 0.5rem; border-radius: 8px; margin-bottom: 4px;">
-            <span style="font-size: 0.75rem; color: var(--success); font-weight: bold; display: block; margin-bottom: 2px;">BONUS (tocca per attivare):</span>
+        <div style="margin-bottom: 0.75rem;">
+          <div id="labelMyTeamPerks" style="font-size: 0.8rem; font-weight: 700; margin-bottom: 0.3rem; color: var(--accent);">TUA SQUADRA</div>
+          <div style="background: var(--bg); padding: 0.5rem; border-radius: 6px; border: 1px solid var(--border); margin-bottom: 4px;">
+            <span style="font-size: 0.7rem; color: var(--success); font-weight: 600; display: block; margin-bottom: 2px;">BONUS</span>
             <div id="myTeamBonusBadges"></div>
           </div>
-          <div style="background: #0f172a; padding: 0.5rem; border-radius: 8px;">
-            <span style="font-size: 0.75rem; color: var(--error); font-weight: bold; display: block; margin-bottom: 2px;">MALUS:</span>
+          <div style="background: var(--bg); padding: 0.5rem; border-radius: 6px; border: 1px solid var(--border);">
+            <span style="font-size: 0.7rem; color: var(--error); font-weight: 600; display: block; margin-bottom: 2px;">MALUS</span>
             <div id="myTeamMalusBadges"></div>
           </div>
         </div>
 
         <div>
-          <div id="labelOppTeamPerks" style="font-size: 0.85rem; font-weight: bold; margin-bottom: 0.3rem; color: var(--text-muted);">SQUADRA AVVERSARIA</div>
-          <div style="background: #0f172a; padding: 0.5rem; border-radius: 8px; margin-bottom: 4px;">
-            <span style="font-size: 0.75rem; color: var(--success); font-weight: bold; display: block; margin-bottom: 2px;">BONUS:</span>
+          <div id="labelOppTeamPerks" style="font-size: 0.8rem; font-weight: 700; margin-bottom: 0.3rem; color: var(--text-muted);">SQUADRA AVVERSARIA</div>
+          <div style="background: var(--bg); padding: 0.5rem; border-radius: 6px; border: 1px solid var(--border); margin-bottom: 4px;">
+            <span style="font-size: 0.7rem; color: var(--success); font-weight: 600; display: block; margin-bottom: 2px;">BONUS</span>
             <div id="oppTeamBonusBadges"></div>
           </div>
-          <div style="background: #0f172a; padding: 0.5rem; border-radius: 8px;">
-            <span style="font-size: 0.75rem; color: var(--error); font-weight: bold; display: block; margin-bottom: 2px;">MALUS:</span>
+          <div style="background: var(--bg); padding: 0.5rem; border-radius: 6px; border: 1px solid var(--border);">
+            <span style="font-size: 0.7rem; color: var(--error); font-weight: 600; display: block; margin-bottom: 2px;">MALUS</span>
             <div id="oppTeamMalusBadges"></div>
           </div>
         </div>
       </div>
 
-      <button onclick="leavePlayerSession()" style="background: transparent; color: var(--text-muted); border: none; font-size: 0.8rem; text-decoration: underline; margin-top: 1.5rem; cursor: pointer;">
-        🚪 Cambia Nome / Squadra
+      <button onclick="leavePlayerSession()" style="background: transparent; color: var(--text-muted); border: none; font-size: 0.8rem; text-decoration: underline; margin-top: 1.4rem; cursor: pointer;">
+        Cambia Nome o Squadra
       </button>
     </div>
   </div>
@@ -847,9 +1129,9 @@
       if (qrcodeContainer) {
         new QRCode(qrcodeContainer, {
           text: "https://alebanda.onrender.com",
-          width: 130,
-          height: 130,
-          colorDark : "#0f172a",
+          width: 120,
+          height: 120,
+          colorDark : "#0b0f17",
           colorLight : "#ffffff",
           correctLevel : QRCode.CorrectLevel.H
         });
@@ -879,10 +1161,10 @@
     function saveCustomTeamNames() {
       const nameA = document.getElementById('inputTeamNameA').value.trim();
       const nameB = document.getElementById('inputTeamNameB').value.trim();
-      if (!nameA && !nameB) return alert("Inserisci almeno un nome per la squadra!");
+      if (!nameA && !nameB) return alert("Inserisci almeno un nome per la squadra.");
 
       socket.emit('updateTeamNames', { A: nameA, B: nameB });
-      showToast("Nomi squadre aggiornati!");
+      showToast("Nomi squadre aggiornati.");
     }
 
     function updateTurnBannersUI(turnTeamKey = currentTurnTeam) {
@@ -908,26 +1190,18 @@
 
       const mobileTurnInfo = document.getElementById('mobileTurnInfo');
       if (mobileTurnInfo) {
-        mobileTurnInfo.innerHTML = `Turno di: <span style="color: ${teamColor}; text-transform: uppercase;">${teamName}</span>`;
+        mobileTurnInfo.innerHTML = `Turno: <span style="color: ${teamColor}; text-transform: uppercase;">${teamName}</span>`;
       }
     }
 
     function updateTeamNamesUI(names) {
       teamNames = names;
       document.querySelectorAll('.team-name-display-A').forEach(el => {
-        if (el.tagName === 'BUTTON' && el.classList.contains('team-select-btn')) {
-          el.textContent = `Entra nei ${names.A}`;
-        } else {
-          el.textContent = names.A;
-        }
+        el.textContent = names.A;
       });
 
       document.querySelectorAll('.team-name-display-B').forEach(el => {
-        if (el.tagName === 'BUTTON' && el.classList.contains('team-select-btn')) {
-          el.textContent = `Entra nei ${names.B}`;
-        } else {
-          el.textContent = names.B;
-        }
+        el.textContent = names.B;
       });
 
       updatePlayerProfileDisplay();
@@ -942,7 +1216,7 @@
       myTeam = teamNames[myTeamKey] || (myTeamKey === 'A' ? "Squadra Rossa" : "Squadra Blu");
       const displayEl = document.getElementById('playerInfoDisplay');
       if (displayEl && myName) {
-        displayEl.textContent = `${myName} (${myTeam})`;
+        displayEl.textContent = `${myName} · ${myTeam}`;
         displayEl.style.color = myTeamKey === 'A' ? 'var(--team-a)' : 'var(--team-b)';
       }
     }
@@ -998,7 +1272,7 @@
     function startCustomTimer(inputId) {
       const input = document.getElementById(inputId);
       const seconds = input ? parseInt(input.value, 10) : 5;
-      if (isNaN(seconds) || seconds <= 0) return alert("Inserisci secondi validi!");
+      if (isNaN(seconds) || seconds <= 0) return alert("Inserisci secondi validi.");
       socket.emit('triggerTimerStart', { duration: seconds });
     }
 
@@ -1045,12 +1319,12 @@
             if (event.data === YT.PlayerState.PLAYING && pendingSnippetPlay) {
               pendingSnippetPlay = false;
               const btn = document.getElementById('btnPlayAudio');
-              if (btn) btn.textContent = "⏸️ Pausa";
+              if (btn) btn.textContent = "Pausa";
               scheduleSnippetStop();
             } else if (event.data === YT.PlayerState.ENDED || event.data === YT.PlayerState.PAUSED) {
               clearTimeout(snippetTimeout);
               const btn = document.getElementById('btnPlayAudio');
-              if (btn) btn.textContent = "▶️ Riproduci Snippet";
+              if (btn) btn.textContent = "Riproduci Snippet";
             }
           }
         }
@@ -1072,8 +1346,14 @@
       directPhase2Starter = teamKey;
       const btnA = document.getElementById('btnFirstTurnA');
       const btnB = document.getElementById('btnFirstTurnB');
-      if (btnA) btnA.style.background = teamKey === 'A' ? 'var(--team-a)' : '#334155';
-      if (btnB) btnB.style.background = teamKey === 'B' ? 'var(--team-b)' : '#334155';
+      if (btnA) {
+        btnA.style.background = teamKey === 'A' ? 'var(--team-a)' : '#222c3e';
+        btnA.style.color = teamKey === 'A' ? '#0b0f17' : 'var(--text)';
+      }
+      if (btnB) {
+        btnB.style.background = teamKey === 'B' ? 'var(--team-b)' : '#222c3e';
+        btnB.style.color = teamKey === 'B' ? '#0b0f17' : 'var(--text)';
+      }
     }
 
     function startHostPhase1() {
@@ -1092,7 +1372,7 @@
     }
 
     function switchBackToPhase1() {
-      if (confirm("Vuoi passare alla Fase 1 (TOP 30)? I punteggi attuali verranno mantenuti.")) {
+      if (confirm("Passare alla Fase 1 (TOP 30) mantenendo i punteggi attuali?")) {
         startHostPhase1();
       }
     }
@@ -1102,7 +1382,7 @@
     }
 
     function resetFullGame() {
-      if (confirm("Azzerare tutta la partita e ricominciare?")) {
+      if (confirm("Azzerare la partita e riportare lo stato a zero?")) {
         socket.emit('resetFullGame');
       }
     }
@@ -1173,19 +1453,19 @@
         ytPlayer.pauseVideo();
       }
       const btn = document.getElementById('btnPlayAudio');
-      if (btn) btn.textContent = "▶️ Riproduci Snippet";
+      if (btn) btn.textContent = "Riproduci Snippet";
     }
 
     function revealSong() {
       if (currentActiveSong) {
-        document.getElementById('songSolution').textContent = `🎵 ${currentActiveSong.title} - ${currentActiveSong.artist}`;
+        document.getElementById('songSolution').textContent = `${currentActiveSong.title} - ${currentActiveSong.artist}`;
       }
     }
 
     function revealCategorySong(index) {
       const song = currentCategory.songs[index];
       const el = document.getElementById(`catSongSol_${index}`);
-      if (el) el.textContent = `🎵 ${song.title} - ${song.artist}`;
+      if (el) el.textContent = `${song.title} - ${song.artist}`;
     }
 
     function hideInitialsBanners() {
@@ -1198,8 +1478,8 @@
     function showInitialsForSong(song, songIdx, teamName) {
       if (!song) return;
       const initials = getTitleInitials(song.title);
-      const labelIdx = songIdx >= 0 ? `Canzone #${songIdx + 1}` : 'Brano attivo';
-      const msg = `🔤 BONUS INIZIALI (${teamName}) — ${labelIdx}: ${initials}`;
+      const labelIdx = songIdx >= 0 ? `Traccia #${songIdx + 1}` : 'Brano attivo';
+      const msg = `Bonus Iniziali (${teamName}) · ${labelIdx}: ${initials}`;
 
       const hostBanner = document.getElementById('initialsRevealBanner');
       if (hostBanner) {
@@ -1209,14 +1489,14 @@
 
       const mobileHint = document.getElementById('mobileInitialsHint');
       if (mobileHint) {
-        mobileHint.textContent = `🔤 Iniziali (${labelIdx}): ${initials}`;
+        mobileHint.textContent = `Iniziali (${labelIdx}): ${initials}`;
         mobileHint.style.display = 'block';
       }
 
       if (songIdx >= 0) {
         const solEl = document.getElementById(`catSongSol_${songIdx}`);
-        if (solEl && solEl.textContent.startsWith('❓')) {
-          solEl.textContent = `🔤 Iniziali: ${initials}`;
+        if (solEl && solEl.textContent.startsWith('???')) {
+          solEl.textContent = `Iniziali: ${initials}`;
         }
       }
 
@@ -1246,9 +1526,9 @@
       grid.innerHTML = categoriesData.map(cat => {
         const wasPlayed = playedIds.includes(cat.id);
         const hasCustomTime = customStartTimes[cat.id] !== undefined;
-        const timeBadge = hasCustomTime ? `<small style="color: var(--accent); font-weight: bold;">⏱️ Start a ${customStartTimes[cat.id]}s</small>` : '';
+        const timeBadge = hasCustomTime ? `<small style="color: var(--accent); font-weight: 600;">Start ${customStartTimes[cat.id]}s</small>` : '';
         const playedBadge = wasPlayed
-          ? `<span class="category-reselect-tag">↻ Già scelta · Riseleziona</span>`
+          ? `<span class="category-reselect-tag">Già scelta · Riseleziona</span>`
           : '';
 
         return `
@@ -1335,11 +1615,11 @@
       const categoryId = parseInt(select.value, 10);
       const newStartTime = parseInt(input.value, 10);
 
-      if (isNaN(newStartTime) || newStartTime < 0) return alert("Inserisci secondi validi!");
+      if (isNaN(newStartTime) || newStartTime < 0) return alert("Inserisci secondi validi.");
 
       socket.emit('updateCategoryStartTime', { categoryId, newStartTime });
       const cat = categoriesData.find(c => c.id === categoryId);
-      showToast(`⏱️ Start a ${newStartTime}s impostato per "${cat ? cat.name : ''}"`);
+      showToast(`Start ${newStartTime}s impostato per "${cat ? cat.name : ''}"`);
       input.value = '';
     }
 
@@ -1352,11 +1632,11 @@
       const labelOpp = document.getElementById('labelOppTeamPerks');
 
       if (labelMy) {
-        labelMy.textContent = `LA TUA SQUADRA (${teamNames[myTeamKey]})`;
+        labelMy.textContent = `TUA SQUADRA · ${teamNames[myTeamKey]}`;
         labelMy.style.color = myTeamKey === 'A' ? 'var(--team-a)' : 'var(--team-b)';
       }
       if (labelOpp) {
-        labelOpp.textContent = `SQUADRA AVVERSARIA (${teamNames[oppTeamKey]})`;
+        labelOpp.textContent = `AVVERSARI · ${teamNames[oppTeamKey]}`;
         labelOpp.style.color = oppTeamKey === 'A' ? 'var(--team-a)' : 'var(--team-b)';
       }
 
@@ -1382,7 +1662,7 @@
     function activateMyTeamBonus(index) {
       if (!isPhase2Active || !latestPerksState || !myTeamKey) return;
       if (latestPerksState[myTeamKey].bonus[index]) return;
-      if (confirm(`Vuoi attivare il bonus ${BONUS_NAMES[index]} per ${teamNames[myTeamKey]}?`)) {
+      if (confirm(`Attivare il bonus ${BONUS_NAMES[index]} per ${teamNames[myTeamKey]}?`)) {
         usePerk(myTeamKey, 'bonus', index);
       }
     }
@@ -1397,8 +1677,8 @@
       
       if (metaEl) {
         if (duration !== null && duration !== undefined) {
-          const startTxt = (startTime !== null && startTime !== undefined) ? ` | Start: ${startTime}s` : '';
-          metaEl.textContent = `⏱️ Durata Snippet: ${duration}s${startTxt}`;
+          const startTxt = (startTime !== null && startTime !== undefined) ? ` · Start ${startTime}s` : '';
+          metaEl.textContent = `Durata: ${duration}s${startTxt}`;
         } else {
           metaEl.textContent = '';
         }
@@ -1420,12 +1700,12 @@
       assistantRows.innerHTML = songs.map((s, idx) => `
         <div class="assistant-track-row ${idx === activeIndex ? 'playing' : ''}" id="asstRow_${idx}">
           <div>
-            <strong>#${idx + 1}</strong>: ${s.title}
-            <div style="font-size: 0.8rem; color: var(--text-muted);">${s.artist}</div>
+            <strong>#${idx + 1}</strong> · ${s.title}
+            <div style="font-size: 0.78rem; color: var(--text-muted);">${s.artist}</div>
           </div>
           <div style="text-align: right;">
-            <span style="display: block; font-size: 0.75rem; color: var(--accent); font-weight: bold;">⏱️ ${s.duration || 10}s</span>
-            ${idx === activeIndex ? '<span style="font-size: 0.75rem; color: var(--success); font-weight: bold;">▶️ IN ONDA</span>' : ''}
+            <span style="display: block; font-size: 0.74rem; color: var(--accent); font-weight: 600;">${s.duration || 10}s</span>
+            ${idx === activeIndex ? '<span style="font-size: 0.72rem; color: var(--success); font-weight: 600;">IN ONDA</span>' : ''}
           </div>
         </div>
       `).join('');
@@ -1433,7 +1713,7 @@
 
     function joinTeam(teamCode) {
       const nameInput = document.getElementById('playerNameInput').value.trim();
-      if (!nameInput) return alert("Inserisci il tuo nome!");
+      if (!nameInput) return alert("Inserisci il nome giocatore.");
 
       myName = nameInput;
       myTeamKey = teamCode;
@@ -1460,7 +1740,7 @@
       const buzzerBtn = document.getElementById('buzzerBtn');
       if (buzzerBtn) {
         buzzerBtn.className = 'buzzer-btn';
-        buzzerBtn.textContent = 'BUZZ!';
+        buzzerBtn.textContent = 'BUZZ';
       }
 
       socket.emit('leavePlayer');
@@ -1482,7 +1762,7 @@
       if (!queueList) return;
 
       if (queue.length === 0) {
-        queueList.innerHTML = '<p style="color: var(--text-muted); font-style: italic;">In attesa che qualcuno prema il buzzer...</p>';
+        queueList.innerHTML = '<p style="color: var(--text-muted); font-size: 0.88rem;">In attesa di prenotazioni.</p>';
         return;
       }
 
@@ -1490,9 +1770,9 @@
         <div class="queue-item ${index === 0 ? 'first' : ''}">
           <div>
             <strong>#${index + 1}</strong> ${entry.name} 
-            <span style="font-size: 0.8rem; opacity: 0.85;">(${entry.team})</span>
+            <span style="font-size: 0.8rem; color: var(--text-muted);">(${entry.team})</span>
           </div>
-          <small style="font-weight: bold;">${entry.time}</small>
+          <small style="font-weight: 600; font-variant-numeric: tabular-nums;">${entry.time}</small>
         </div>
       `).join('');
     }
@@ -1529,7 +1809,7 @@
         if (buzzerBtn) buzzerBtn.style.display = 'none';
 
         const statusEl = document.getElementById('playerStatus');
-        if (statusEl) statusEl.textContent = 'Fase 2 in corso!';
+        if (statusEl) statusEl.textContent = 'Fase 2 in corso';
 
         const p2Panel = document.getElementById('playerPhase2Panel');
         if (p2Panel) p2Panel.style.display = 'block';
@@ -1546,7 +1826,7 @@
 
       if (data.currentSong) {
         currentActiveSong = data.currentSong;
-        document.getElementById('songCounter').textContent = `Canzone ${data.progressCount} di ${data.totalSongs}`;
+        document.getElementById('songCounter').textContent = `Brano ${data.progressCount} di ${data.totalSongs}`;
         document.getElementById('btnPlayAudio').disabled = false;
         if (isYtReady) ytPlayer.cueVideoById(currentActiveSong.youtubeId);
         updateAssistantSongDisplay(currentActiveSong.title, currentActiveSong.artist, currentActiveSong.duration, currentActiveSong.startTime);
@@ -1563,19 +1843,19 @@
       activeCategorySongIndex = -1;
       hideInitialsBanners();
 
-      document.getElementById('songCounter').textContent = `Top 30: Pronte ${data.totalSongs} canzoni`;
-      document.getElementById('songSolution').textContent = "❓ ??? - ???";
+      document.getElementById('songCounter').textContent = `Top 30 · ${data.totalSongs} brani caricati`;
+      document.getElementById('songSolution').textContent = "??? - ???";
       document.getElementById('btnPlayAudio').disabled = true;
 
       const phaseStatus = document.getElementById('assistantPhaseStatus');
-      if (phaseStatus) phaseStatus.textContent = "Fase 1: TOP 30";
+      if (phaseStatus) phaseStatus.textContent = "Fase 1 · TOP 30";
       renderAssistantCategorySongs([]);
       updateAssistantSongDisplay("Nessun brano attivo", "-");
 
       const buzzerBtn = document.getElementById('buzzerBtn');
       if (buzzerBtn) {
         buzzerBtn.className = 'buzzer-btn';
-        buzzerBtn.textContent = 'BUZZ!';
+        buzzerBtn.textContent = 'BUZZ';
         buzzerBtn.style.display = 'flex';
       }
 
@@ -1597,20 +1877,20 @@
 
     socket.on('newSongExtracted', (data) => {
       currentActiveSong = data.song;
-      document.getElementById('songCounter').textContent = `Canzone ${data.progressCount} di ${data.totalSongs}`;
-      document.getElementById('songSolution').textContent = "❓ ??? - ???";
+      document.getElementById('songCounter').textContent = `Brano ${data.progressCount} di ${data.totalSongs}`;
+      document.getElementById('songSolution').textContent = "??? - ???";
       document.getElementById('btnPlayAudio').disabled = false;
       stopTimerManual();
       if (isYtReady && currentActiveSong.youtubeId) ytPlayer.cueVideoById(currentActiveSong.youtubeId);
 
       const phaseStatus = document.getElementById('assistantPhaseStatus');
-      if (phaseStatus) phaseStatus.textContent = `Fase 1: Canzone ${data.progressCount} di ${data.totalSongs}`;
+      if (phaseStatus) phaseStatus.textContent = `Fase 1 · Brano ${data.progressCount} di ${data.totalSongs}`;
       updateAssistantSongDisplay(currentActiveSong.title, currentActiveSong.artist, currentActiveSong.duration, currentActiveSong.startTime);
     });
 
     socket.on('top30Finished', () => {
-      document.getElementById('songCounter').textContent = "🎉 TOP 30 COMPLETATA!";
-      document.getElementById('songSolution').textContent = "Tutte le canzoni sono state estratte!";
+      document.getElementById('songCounter').textContent = "TOP 30 COMPLETATA";
+      document.getElementById('songSolution').textContent = "Tutti i brani sono stati estratti";
       document.getElementById('btnPlayAudio').disabled = true;
       pauseYouTubeAudio();
       stopTimerManual();
@@ -1618,7 +1898,7 @@
       if (btn) btn.style.display = 'block';
 
       const phaseStatus = document.getElementById('assistantPhaseStatus');
-      if (phaseStatus) phaseStatus.textContent = "Fase 1 Terminata!";
+      if (phaseStatus) phaseStatus.textContent = "Fase 1 completata";
     });
 
     socket.on('phase2Started', (data) => {
@@ -1636,7 +1916,7 @@
       updatePlayerPerksDisplay();
 
       const phaseStatus = document.getElementById('assistantPhaseStatus');
-      if (phaseStatus) phaseStatus.textContent = "Fase 2: Selezione Categorie";
+      if (phaseStatus) phaseStatus.textContent = "Fase 2 · Selezione Categorie";
       renderAssistantCategorySongs([]);
       updateAssistantSongDisplay("Nessun brano attivo", "-");
 
@@ -1644,7 +1924,7 @@
       if (buzzerBtn) buzzerBtn.style.display = 'none';
 
       const statusEl = document.getElementById('playerStatus');
-      if (statusEl) statusEl.textContent = 'Fase 2 in corso!';
+      if (statusEl) statusEl.textContent = 'Fase 2 in corso';
 
       const p2Panel = document.getElementById('playerPhase2Panel');
       if (p2Panel) p2Panel.style.display = 'block';
@@ -1666,24 +1946,24 @@
       if (mobileCatEl) mobileCatEl.textContent = `${currentCategory.icon} ${currentCategory.name}`;
 
       const phaseStatus = document.getElementById('assistantPhaseStatus');
-      if (phaseStatus) phaseStatus.textContent = `Fase 2: ${currentCategory.icon} ${currentCategory.name}`;
+      if (phaseStatus) phaseStatus.textContent = `Fase 2 · ${currentCategory.name}`;
       renderAssistantCategorySongs(currentCategory.songs);
-      updateAssistantSongDisplay("In attesa di avvio traccia...", "-");
+      updateAssistantSongDisplay("In attesa di avvio traccia", "-");
 
       const activeTitle = document.getElementById('activeCategoryTitle');
       if (activeTitle) {
-        const reselectSuffix = data.wasAlreadySelected ? ' (Riselezionata)' : '';
+        const reselectSuffix = data.wasAlreadySelected ? ' · Riselezionata' : '';
         activeTitle.textContent = `${currentCategory.icon} ${currentCategory.name}${reselectSuffix}`;
         const listEl = document.getElementById('categorySongsList');
         listEl.innerHTML = currentCategory.songs.map((song, i) => `
           <div class="song-row">
             <div>
-              <strong>Canzone #${i + 1}</strong>
-              <div id="catSongSol_${i}" style="color: var(--accent); font-weight: bold; margin-top: 2px;">❓ ??? - ???</div>
+              <strong>Traccia #${i + 1}</strong>
+              <div id="catSongSol_${i}" style="color: var(--accent); font-weight: 600; margin-top: 2px;">??? - ???</div>
             </div>
             <div style="display: flex; gap: 4px;">
-              <button class="btn-score" style="background: var(--accent); color: black;" onclick="playCategorySong(${i})">▶️ Riproduci</button>
-              <button class="btn-score" style="background: var(--success);" onclick="revealCategorySong(${i})">👁️ Rivela</button>
+              <button class="btn-score" style="background: var(--accent); color: #0b0f17; border-color: var(--accent);" onclick="playCategorySong(${i})">Riproduci</button>
+              <button class="btn-score" style="background: #1f6f50; border-color: #2ea073;" onclick="revealCategorySong(${i})">Rivela</button>
             </div>
           </div>
         `).join('');
@@ -1706,7 +1986,7 @@
         ? customStartTimes[currentCategory.id]
         : (song.startTime || 0);
 
-      updateAssistantSongDisplay(`[Traccia #${songIndex + 1}] ${song.title}`, song.artist, song.duration || 10, effectiveStart);
+      updateAssistantSongDisplay(`[#${songIndex + 1}] ${song.title}`, song.artist, song.duration || 10, effectiveStart);
       if (currentCategory && currentCategory.songs) {
         renderAssistantCategorySongs(currentCategory.songs, songIndex);
       }
@@ -1723,13 +2003,13 @@
       renderCategories(selectedCategories, currentTurnTeam);
       updateTurnBannersUI(currentTurnTeam);
       const mobileCatEl = document.getElementById('mobileActiveCategory');
-      if (mobileCatEl) mobileCatEl.textContent = "In attesa di selezione...";
+      if (mobileCatEl) mobileCatEl.textContent = "In attesa di selezione";
       
       renderAssistantCategorySongs([]);
       updateAssistantSongDisplay("Nessun brano attivo", "-");
 
       const phaseStatus = document.getElementById('assistantPhaseStatus');
-      if (phaseStatus) phaseStatus.textContent = "Fase 2: Selezione Categorie";
+      if (phaseStatus) phaseStatus.textContent = "Fase 2 · Selezione Categorie";
 
       if (isHostUser) {
         showScreen('categoriesScreen');
@@ -1769,7 +2049,7 @@
       if (targetSong) {
         showInitialsForSong(targetSong, targetIdx, teamName);
       } else {
-        showToast(`🔤 BONUS INIZIALI attivato da ${teamName}! Seleziona una traccia per vedere le iniziali.`);
+        showToast(`Bonus Iniziali attivato da ${teamName}. Seleziona una traccia.`);
       }
     });
 
@@ -1778,7 +2058,7 @@
       currentTurnTeam = newTurnTeam;
       renderCategories(selectedCategories, currentTurnTeam);
       updateTurnBannersUI(currentTurnTeam);
-      showToast(`🏴‍☠️ BONUS FURTO usato da ${fromTeamName}! Il turno passa a ${newTurnTeamName || teamNames[newTurnTeam] || newTurnTeam}!`);
+      showToast(`Bonus Furto (${fromTeamName}) · Turno a ${newTurnTeamName || teamNames[newTurnTeam] || newTurnTeam}`);
     });
 
     socket.on('categoryStartTimeUpdated', (data) => {
@@ -1801,10 +2081,10 @@
           hasBuzzed = false;
           if (buzzerBtn) {
             buzzerBtn.className = 'buzzer-btn';
-            buzzerBtn.textContent = 'BUZZ!';
+            buzzerBtn.textContent = 'BUZZ';
           }
           if (status) {
-            status.textContent = 'Pronto per il buzzer!';
+            status.textContent = 'Pronto';
             status.style.color = 'var(--text-muted)';
           }
         } else {
@@ -1820,10 +2100,10 @@
             hasBuzzed = true;
             if (buzzerBtn) {
               buzzerBtn.className = 'buzzer-btn disabled first-buzz';
-              buzzerBtn.textContent = '🏆 PRIMO!';
+              buzzerBtn.textContent = '#1';
             }
             if (status) {
-              status.textContent = '🏆 SEI STATO IL PRIMO A PRENOTARTI!';
+              status.textContent = 'Primo in prenotazione';
               status.style.color = 'var(--success)';
             }
           } else if (myIndex > 0) {
@@ -1833,12 +2113,12 @@
               buzzerBtn.textContent = `#${myIndex + 1}`;
             }
             if (status) {
-              status.textContent = `❌ TROPPO TARDI! Sei arrivato #${myIndex + 1}`;
+              status.textContent = `Prenotazione #${myIndex + 1}`;
               status.style.color = 'var(--error)';
             }
           } else {
             if (status) {
-              status.textContent = `Qualcuno ha premuto il buzzer (${queue[0].name})`;
+              status.textContent = `Prenotato: ${queue[0].name}`;
               status.style.color = 'var(--accent)';
             }
           }
@@ -1881,7 +2161,7 @@
       const buzzerBtn = document.getElementById('buzzerBtn');
       if (buzzerBtn) {
         buzzerBtn.className = 'buzzer-btn';
-        buzzerBtn.textContent = 'BUZZ!';
+        buzzerBtn.textContent = 'BUZZ';
         buzzerBtn.style.display = 'flex';
       }
 
@@ -1895,7 +2175,7 @@
       updateAssistantSongDisplay("Nessun brano attivo", "-");
 
       showScreen('homeScreen');
-      showToast("La partita è stata azzerata!");
+      showToast("Partita azzerata.");
     });
   </script>
 </body>
