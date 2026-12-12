@@ -34,6 +34,7 @@ let turnIndex = 0;
 let turnPattern = [];
 let leadingTeam = "A";
 let customStartTimes = {};
+let customDurations = { phase1: null, categories: {} };
 let currentActiveCategoryData = null;
 
 let perksState = {
@@ -46,6 +47,22 @@ let perksState = {
     malus: [false, false, false, false],
   },
 };
+
+function getConnectedPlayersCount() {
+  const counts = { A: 0, B: 0, total: 0 };
+  for (const [, s] of io.sockets.sockets) {
+    if (s.data && s.data.playerName) {
+      counts.total++;
+      if (s.data.teamKey === "B") counts.B++;
+      else counts.A++;
+    }
+  }
+  return counts;
+}
+
+function emitPlayersCount() {
+  io.emit("playersCountUpdated", getConnectedPlayersCount());
+}
 
 io.on("connection", (socket) => {
   console.log(`🔌 Connesso: ${socket.id}`);
@@ -65,7 +82,9 @@ io.on("connection", (socket) => {
     currentTurnTeam: turnPattern[turnIndex] || "A",
     perksState,
     customStartTimes,
+    customDurations,
     currentActiveCategoryData,
+    playersCount: getConnectedPlayersCount(),
   });
 
   socket.on("updateTeamNames", (names) => {
@@ -92,6 +111,7 @@ io.on("connection", (socket) => {
       existingEntry.team = socket.data.team;
       io.emit("buzzerQueueUpdated", buzzerQueue);
     }
+    emitPlayersCount();
   });
 
   socket.on("leavePlayer", () => {
@@ -103,6 +123,7 @@ io.on("connection", (socket) => {
     if (buzzerQueue.length !== prevLen) {
       io.emit("buzzerQueueUpdated", buzzerQueue);
     }
+    emitPlayersCount();
   });
 
   socket.on("pressBuzzer", (data) => {
@@ -149,6 +170,7 @@ io.on("connection", (socket) => {
   });
 
   socket.on("loadTop30Songs", (songs) => {
+    if (!Array.isArray(songs)) return;
     songsList = songs;
     playedSongIds = [];
     currentSong = null;
@@ -258,8 +280,25 @@ io.on("connection", (socket) => {
     });
   });
 
+  socket.on("categorySongsShuffled", (songs) => {
+    if (currentActiveCategoryData && Array.isArray(songs)) {
+      currentActiveCategoryData.songs = songs;
+      io.emit("categorySongsUpdated", { songs });
+    }
+  });
+
   socket.on("categorySongPlaying", ({ songIndex, song }) => {
     io.emit("assistantCategorySongPlaying", { songIndex, song });
+  });
+
+  socket.on("skipCategorySong", ({ currentIndex, nextIndex, nextSong, team, teamName }) => {
+    io.emit("categorySongSkipped", {
+      currentIndex,
+      nextIndex,
+      nextSong,
+      team,
+      teamName: teamName || teamNames[team] || team,
+    });
   });
 
   socket.on("finishCategoryRound", () => {
@@ -353,6 +392,14 @@ io.on("connection", (socket) => {
             turnPattern,
           });
         }
+
+        if (index === 3) {
+          io.emit("bonusSkipActivated", {
+            team,
+            teamName: teamNames[team] || team,
+            activeSongIndex: typeof activeSongIndex === "number" ? activeSongIndex : -1,
+          });
+        }
       }
     }
   });
@@ -362,6 +409,26 @@ io.on("connection", (socket) => {
     io.emit("categoryStartTimeUpdated", {
       categoryId,
       newStartTime: customStartTimes[categoryId],
+    });
+  });
+
+  socket.on("updateCustomDuration", ({ scope, categoryId, duration }) => {
+    const val = duration === null || duration === "" || isNaN(parseInt(duration, 10))
+      ? null
+      : Math.max(1, parseInt(duration, 10));
+
+    if (scope === "phase1") {
+      customDurations.phase1 = val;
+    } else if (scope === "category" && categoryId !== undefined) {
+      if (val === null) delete customDurations.categories[categoryId];
+      else customDurations.categories[categoryId] = val;
+    }
+
+    io.emit("customDurationUpdated", {
+      scope,
+      categoryId,
+      duration: val,
+      customDurations,
     });
   });
 
@@ -386,6 +453,7 @@ io.on("connection", (socket) => {
     turnPattern = [];
     buzzerQueue = [];
     customStartTimes = {};
+    customDurations = { phase1: null, categories: {} };
     teamNames = { A: "Squadra Rossa", B: "Squadra Blu" };
 
     perksState = {
@@ -408,6 +476,7 @@ io.on("connection", (socket) => {
 
   socket.on("disconnect", () => {
     console.log(`❌ Disconnesso: ${socket.id}`);
+    emitPlayersCount();
   });
 });
 
