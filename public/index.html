@@ -227,6 +227,21 @@
       background: #e3f2ec;
     }
 
+    .turn-banner-bar {
+      background: #f7f5f0;
+      padding: 0.65rem 0.95rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-bottom: 1.15rem;
+      font-weight: 600;
+      font-size: 0.96rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
     .category-card {
       background: #f7f5f0;
       border: 1px solid var(--border);
@@ -734,8 +749,15 @@
           </div>
         </div>
         
-        <div id="turnBanner" style="background: #f7f5f0; padding: 0.7rem 0.9rem; border-radius: 8px; border: 1px solid var(--border); text-align: center; margin-bottom: 1.15rem; font-weight: 600; font-size: 1rem;">
-          Turno di <span id="currentTurnTeamName" style="text-transform: uppercase;">...</span>
+        <div id="turnBanner" class="turn-banner-bar">
+          <div>
+            Turno di <span id="currentTurnTeamName" style="text-transform: uppercase;">...</span>
+          </div>
+          <div style="display: flex; gap: 4px; align-items: center;">
+            <button class="btn-score" style="font-size: 0.78rem; padding: 0.35rem 0.7rem; background: var(--accent); color: #ffffff; border-color: var(--accent-hover);" onclick="switchTurnManually()">
+              Cambia Turno
+            </button>
+          </div>
         </div>
 
         <div class="scoreboard">
@@ -859,8 +881,13 @@
 
         <div id="playerErrorBannerCat" class="error-banner" style="display: none;"></div>
 
-        <div id="activeCategoryTurnBanner" style="background: #f7f5f0; padding: 0.6rem 0.85rem; border-radius: 8px; border: 1px solid var(--border); text-align: center; margin-bottom: 1rem; font-weight: 600; font-size: 0.92rem;">
-          Turno attivo: <span id="activeCategoryTurnTeamName" style="text-transform: uppercase;">...</span>
+        <div id="activeCategoryTurnBanner" class="turn-banner-bar">
+          <div>
+            Turno attivo: <span id="activeCategoryTurnTeamName" style="text-transform: uppercase;">...</span>
+          </div>
+          <button class="btn-score" style="font-size: 0.78rem; padding: 0.35rem 0.7rem; background: var(--accent); color: #ffffff; border-color: var(--accent-hover);" onclick="switchTurnManually()">
+            Cambia Turno
+          </button>
         </div>
 
         <div class="scoreboard">
@@ -1030,9 +1057,10 @@
       </div>
 
       <div class="manual-timer-box" style="margin-top: 0; margin-bottom: 1rem; padding: 0.75rem;">
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-          <span style="font-weight: 600; font-size: 0.86rem; color: var(--text-muted);">Timer Rapido:</span>
-          <div style="display: flex; gap: 4px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;">
+          <span style="font-weight: 600; font-size: 0.86rem; color: var(--text-muted);">Controlli Rapidi:</span>
+          <div style="display: flex; gap: 4px; flex-wrap: wrap;">
+            <button class="btn-score" style="font-size: 0.78rem; padding: 0.35rem 0.6rem;" onclick="switchTurnManually()">Cambia Turno</button>
             <button class="btn-score" style="background: var(--accent); color: #ffffff; border-color: var(--accent-hover);" onclick="socket.emit('triggerTimerStart', { duration: 5 })">5s</button>
             <button class="btn-score" style="background: var(--accent); color: #ffffff; border-color: var(--accent-hover);" onclick="socket.emit('triggerTimerStart', { duration: 10 })">10s</button>
             <button class="btn-score" style="background: #b33c3c; border-color: #8f2d2d; color: #ffffff;" onclick="stopTimerManual()">Stop</button>
@@ -1279,6 +1307,10 @@
 
       socket.emit('updateTeamNames', { A: nameA, B: nameB });
       showToast("Nomi squadre aggiornati.");
+    }
+
+    function switchTurnManually(targetTeam = null) {
+      socket.emit('manualSwitchTurn', { targetTeam });
     }
 
     function updateTurnBannersUI(turnTeamKey = currentTurnTeam) {
@@ -2448,6 +2480,14 @@
       renderCategories(selectedCategories, currentTurnTeam);
       updateTurnBannersUI(currentTurnTeam);
       showToast(`Bonus Furto (${fromTeamName}) · Turno a ${newTurnTeamName || teamNames[newTurnTeam] || newTurnTeam}`);
+    });
+
+    socket.on('turnManuallySwitched', ({ newTurnTeam, newTurnTeamName }) => {
+      if (!newTurnTeam) return;
+      currentTurnTeam = newTurnTeam;
+      renderCategories(selectedCategories, currentTurnTeam);
+      updateTurnBannersUI(currentTurnTeam);
+      showToast(`Turno passato a ${newTurnTeamName || teamNames[newTurnTeam] || newTurnTeam}.`);
     });
 
     socket.on('bonusSkipActivated', ({ teamName }) => {
