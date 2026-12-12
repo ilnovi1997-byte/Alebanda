@@ -80,7 +80,6 @@ io.on("connection", (socket) => {
       teamNames[socket.data.teamKey] ||
       (socket.data.teamKey === "A" ? teamNames.A : teamNames.B);
 
-    // Aggiorna eventuale voce già presente in coda dello stesso giocatore riconnesso
     const existingEntry = buzzerQueue.find(
       (item) =>
         item.name.toLowerCase() === socket.data.playerName.toLowerCase() &&
@@ -105,7 +104,6 @@ io.on("connection", (socket) => {
   });
 
   socket.on("pressBuzzer", (data) => {
-    // Blocca prenotazioni in Fase 2 o se non c'è una canzone estratta
     if (isPhase2Active || !currentSong) return;
 
     if (data && data.name) socket.data.playerName = data.name.trim();
@@ -237,7 +235,6 @@ io.on("connection", (socket) => {
     });
   });
 
-  // Riceve la categoria e l'array mescolato di 5 canzoni
   socket.on("categorySelectedWithShuffledSongs", (categoryData) => {
     if (!selectedCategories.includes(categoryData.id)) {
       selectedCategories.push(categoryData.id);
@@ -251,7 +248,6 @@ io.on("connection", (socket) => {
     });
   });
 
-  // Notifica la traccia attiva in riproduzione nella Fase 2
   socket.on("categorySongPlaying", ({ songIndex, song }) => {
     io.emit("assistantCategorySongPlaying", { songIndex, song });
   });
@@ -291,10 +287,38 @@ io.on("connection", (socket) => {
     }
   });
 
-  socket.on("usePerk", ({ team, type, index }) => {
+  socket.on("usePerk", ({ team, type, index, activeSongIndex }) => {
     if (perksState[team] && perksState[team][type] !== undefined) {
-      perksState[team][type][index] = !perksState[team][type][index];
+      const nextState = !perksState[team][type][index];
+      perksState[team][type][index] = nextState;
       io.emit("perkUpdated", perksState);
+
+      // Gestione effetti automatici dei Bonus quando vengono attivati (nextState === true)
+      if (type === "bonus" && nextState === true) {
+        // Indice 0: INIZIALI
+        if (index === 0) {
+          io.emit("bonusInizialiActivated", {
+            team,
+            teamName: teamNames[team] || team,
+            activeSongIndex: typeof activeSongIndex === "number" ? activeSongIndex : -1,
+          });
+        }
+
+        // Indice 2: FURTO -> il turno passa automaticamente alla squadra avversaria
+        if (index === 2) {
+          const opponentTeam = team === "A" ? "B" : "A";
+          if (turnPattern && turnPattern.length > 0 && turnIndex < turnPattern.length) {
+            turnPattern[turnIndex] = opponentTeam;
+          }
+          io.emit("turnChangedByFurto", {
+            fromTeam: team,
+            fromTeamName: teamNames[team] || team,
+            newTurnTeam: opponentTeam,
+            newTurnTeamName: teamNames[opponentTeam] || opponentTeam,
+            turnIndex,
+          });
+        }
+      }
     }
   });
 
