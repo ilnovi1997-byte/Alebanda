@@ -2,7 +2,6 @@ const express = require("express");
 const http = require("http");
 const { Server } = require("socket.io");
 const path = require("path");
-const os = require("os");
 
 const app = express();
 const server = http.createServer(app);
@@ -28,6 +27,7 @@ let scores = { A: 0, B: 0 };
 let songsList = [];
 let playedSongIds = [];
 let currentSong = null;
+let isPhase2Active = false;
 let selectedCategories = [];
 let turnIndex = 0;
 let turnPattern = [];
@@ -56,7 +56,11 @@ io.on("connection", (socket) => {
     progressCount: playedSongIds.length,
     totalSongs: songsList.length,
     currentSong,
+    isPhase2Active,
     selectedCategories,
+    turnPattern,
+    turnIndex,
+    currentTurnTeam: turnPattern[turnIndex] || "A",
     perksState,
     customStartTimes,
     currentActiveCategoryData,
@@ -70,15 +74,41 @@ io.on("connection", (socket) => {
 
   socket.on("registerPlayer", (data) => {
     if (!data) return;
-    socket.data.playerName = data.name || "Giocatore";
+    socket.data.playerName = (data.name || "Giocatore").trim();
     socket.data.teamKey = data.teamKey || "A";
     socket.data.team =
       teamNames[socket.data.teamKey] ||
       (socket.data.teamKey === "A" ? teamNames.A : teamNames.B);
+
+    // Aggiorna eventuale voce già presente in coda dello stesso giocatore riconnesso
+    const existingEntry = buzzerQueue.find(
+      (item) =>
+        item.name.toLowerCase() === socket.data.playerName.toLowerCase() &&
+        item.teamKey === socket.data.teamKey
+    );
+    if (existingEntry) {
+      existingEntry.socketId = socket.id;
+      existingEntry.team = socket.data.team;
+      io.emit("buzzerQueueUpdated", buzzerQueue);
+    }
+  });
+
+  socket.on("leavePlayer", () => {
+    const prevLen = buzzerQueue.length;
+    buzzerQueue = buzzerQueue.filter((item) => item.socketId !== socket.id);
+    socket.data.playerName = null;
+    socket.data.teamKey = null;
+    socket.data.team = null;
+    if (buzzerQueue.length !== prevLen) {
+      io.emit("buzzerQueueUpdated", buzzerQueue);
+    }
   });
 
   socket.on("pressBuzzer", (data) => {
-    if (data && data.name) socket.data.playerName = data.name;
+    // Blocca prenotazioni in Fase 2 o se non c'è una canzone estratta
+    if (isPhase2Active || !currentSong) return;
+
+    if (data && data.name) socket.data.playerName = data.name.trim();
     if (data && data.teamKey) {
       socket.data.teamKey = data.teamKey;
       socket.data.team = teamNames[data.teamKey];
@@ -89,7 +119,10 @@ io.on("connection", (socket) => {
     const name = socket.data.playerName || (data && data.name) || "Giocatore";
 
     const alreadyBuzzed = buzzerQueue.some(
-      (item) => item.socketId === socket.id,
+      (item) =>
+        item.socketId === socket.id ||
+        (item.name.toLowerCase() === name.toLowerCase() &&
+          item.teamKey === teamKey)
     );
 
     if (!alreadyBuzzed) {
@@ -120,14 +153,19 @@ io.on("connection", (socket) => {
     playedSongIds = [];
     currentSong = null;
     buzzerQueue = [];
+    isPhase2Active = false;
+    selectedCategories = [];
+    turnIndex = 0;
+    turnPattern = [];
     currentActiveCategoryData = null;
+
     io.emit("top30Reset", { totalSongs: songsList.length });
     io.emit("buzzerQueueUpdated", buzzerQueue);
   });
 
   socket.on("playNextRandomSong", () => {
     const remainingSongs = songsList.filter(
-      (song) => !playedSongIds.includes(song.id),
+      (song) => !playedSongIds.includes(song.id)
     );
 
     if (remainingSongs.length === 0) {
@@ -162,6 +200,7 @@ io.on("connection", (socket) => {
   });
 
   socket.on("startPhase2", () => {
+    isPhase2Active = true;
     leadingTeam = scores.B > scores.A ? "B" : "A";
     const otherTeam = leadingTeam === "A" ? "B" : "A";
 
@@ -185,6 +224,7 @@ io.on("connection", (socket) => {
       turnPattern,
       currentTurnTeam: turnPattern[turnIndex],
       turnIndex,
+      selectedCategories,
       perksState,
     });
   });
@@ -199,7 +239,7 @@ io.on("connection", (socket) => {
     io.emit("categoryActivatedForAll", {
       category: currentActiveCategoryData,
       selectedCategories,
-      currentTurnTeam: turnPattern[turnIndex],
+      currentTurnTeam: turnPattern[turnIndex] || "A",
     });
   });
 
@@ -271,6 +311,7 @@ io.on("connection", (socket) => {
     scores = { A: 0, B: 0 };
     playedSongIds = [];
     currentSong = null;
+    isPhase2Active = false;
     selectedCategories = [];
     currentActiveCategoryData = null;
     turnIndex = 0;
