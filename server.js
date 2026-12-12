@@ -293,9 +293,7 @@ io.on("connection", (socket) => {
       perksState[team][type][index] = nextState;
       io.emit("perkUpdated", perksState);
 
-      // Gestione effetti automatici dei Bonus quando vengono attivati (nextState === true)
       if (type === "bonus" && nextState === true) {
-        // Indice 0: INIZIALI
         if (index === 0) {
           io.emit("bonusInizialiActivated", {
             team,
@@ -304,18 +302,43 @@ io.on("connection", (socket) => {
           });
         }
 
-        // Indice 2: FURTO -> il turno passa automaticamente alla squadra avversaria
         if (index === 2) {
-          const opponentTeam = team === "A" ? "B" : "A";
-          if (turnPattern && turnPattern.length > 0 && turnIndex < turnPattern.length) {
-            turnPattern[turnIndex] = opponentTeam;
+          if (!Array.isArray(turnPattern) || turnPattern.length === 0) {
+            const first = leadingTeam || "A";
+            const second = first === "A" ? "B" : "A";
+            turnPattern = [
+              first,
+              second,
+              second,
+              first,
+              first,
+              second,
+              second,
+              first,
+              first,
+              second,
+            ];
+            turnIndex = 0;
           }
+          if (turnIndex < 0) turnIndex = 0;
+
+          const currentTurn = turnPattern[turnIndex] || "A";
+          const newTurnTeam = currentTurn === "A" ? "B" : "A";
+
+          if (turnIndex >= turnPattern.length) {
+            turnPattern.push(newTurnTeam);
+          } else {
+            turnPattern[turnIndex] = newTurnTeam;
+          }
+
           io.emit("turnChangedByFurto", {
             fromTeam: team,
             fromTeamName: teamNames[team] || team,
-            newTurnTeam: opponentTeam,
-            newTurnTeamName: teamNames[opponentTeam] || opponentTeam,
+            previousTurnTeam: currentTurn,
+            newTurnTeam,
+            newTurnTeamName: teamNames[newTurnTeam] || newTurnTeam,
             turnIndex,
+            turnPattern,
           });
         }
       }
